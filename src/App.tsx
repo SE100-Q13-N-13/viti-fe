@@ -20,6 +20,7 @@ import ClientProductDetailPage from "./pages/client/product-detail/ClientProduct
 import ShopPage from "./pages/client/shop/ShopPage";
 import ContactPage from "./pages/client/contact/ContactPage";
 import CartPage from "./pages/client/cart/CartPage";
+import ProfilePage from "./pages/client/profile/ProfilePage";
 import "./App.css";
 
 function App() {
@@ -35,6 +36,7 @@ function App() {
         <Route path="/products/:id" element={<ClientProductDetailPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/cart" element={<CartPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Route>
 
       <Route element={<AdminLayout />}>

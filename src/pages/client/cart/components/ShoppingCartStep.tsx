@@ -77,7 +77,7 @@ export default function ShoppingCartStep({ onNext }: ShoppingCartStepProps) {
                                 <div className="flex items-center bg-white border border-gray-200 rounded-lg h-9 shadow-sm">
                                     <button 
                                         onClick={() => updateQuantity(item.id, -1)}
-                                        className="w-8 h-full flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-black rounded-l-lg transition-colors disabled:opacity-50"
+                                        className="w-8 h-full flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-black rounded-l-lg transition-colors disabled:opacity-50 cursor-pointer"
                                         disabled={item.quantity <= 1}
                                     >
                                         <Minus className="w-3 h-3" />
@@ -87,7 +87,7 @@ export default function ShoppingCartStep({ onNext }: ShoppingCartStepProps) {
                                     </span>
                                     <button 
                                         onClick={() => updateQuantity(item.id, 1)}
-                                        className="w-8 h-full flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-black rounded-r-lg transition-colors"
+                                        className="w-8 h-full flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-black rounded-r-lg transition-colors cursor-pointer"
                                     >
                                         <Plus className="w-3 h-3" />
                                     </button>
@@ -108,7 +108,7 @@ export default function ShoppingCartStep({ onNext }: ShoppingCartStepProps) {
         <div className="lg:hidden mt-6">
             <div className="flex gap-2">
                 <Input placeholder="Coupon code" className="bg-white" />
-                <Button variant="outline">Apply</Button>
+                <Button variant="outline" className="cursor-pointer">Apply</Button>
             </div>
         </div>
       </div>
@@ -181,7 +181,7 @@ export default function ShoppingCartStep({ onNext }: ShoppingCartStepProps) {
             </div>
           </div>
 
-          <Button onClick={onNext} className="w-full bg-black hover:bg-gray-800 text-white h-14 text-lg font-medium rounded-lg shadow-lg flex items-center justify-center gap-2">
+          <Button onClick={onNext} className="w-full bg-black hover:bg-gray-800 text-white h-14 text-lg font-medium rounded-lg shadow-lg flex items-center justify-center gap-2 cursor-pointer">
              Checkout <ArrowRight className="w-5 h-5" />
           </Button>
           

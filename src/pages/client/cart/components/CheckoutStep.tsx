@@ -213,7 +213,7 @@ export default function CheckoutStep({ onNext }: CheckoutStepProps) {
                             placeholder="Gift card or discount code"
                             className="bg-white border-gray-300 focus-visible:ring-black"
                         />
-                        <Button className="bg-gray-200 text-gray-900 hover:bg-gray-300 border border-gray-300">
+                        <Button className="bg-gray-200 text-gray-900 hover:bg-gray-300 border border-gray-300 cursor-pointer">
                             Apply
                         </Button>
                     </div>
@@ -247,7 +247,7 @@ export default function CheckoutStep({ onNext }: CheckoutStepProps) {
 
                     <Button
                         onClick={onNext}
-                        className="w-full bg-black hover:bg-gray-800 text-white h-14 text-lg font-medium rounded-lg shadow-lg transition-transform active:scale-[0.99]"
+                        className="w-full bg-black hover:bg-gray-800 text-white h-14 text-lg font-medium rounded-lg shadow-lg transition-transform active:scale-[0.99] cursor-pointer"
                     >
                         Place Order
                     </Button>

@@ -72,15 +72,8 @@ export default function OrderCompleteStep() {
 
             <div className="flex flex-col-reverse sm:flex-row gap-3 w-full sm:w-auto">
                 <Button
-                    variant="outline"
-                    onClick={() => navigate("/dashboard")}
-                    className="rounded-full h-12 md:h-14 px-8 text-sm md:text-base font-medium border-gray-300 hover:bg-gray-50 text-gray-700 w-full sm:w-auto"
-                >
-                    View Order History
-                </Button>
-                <Button
                     onClick={() => navigate("/products")}
-                    className="bg-black hover:bg-gray-800 text-white rounded-full h-12 md:h-14 px-8 text-sm md:text-base font-medium shadow-lg hover:shadow-xl transition-all w-full sm:w-auto"
+                    className="bg-black hover:bg-gray-800 text-white rounded-full h-12 md:h-14 px-8 text-sm md:text-base font-medium shadow-lg hover:shadow-xl transition-all w-full sm:w-auto cursor-pointer"
                 >
                     Continue Shopping
                 </Button>
