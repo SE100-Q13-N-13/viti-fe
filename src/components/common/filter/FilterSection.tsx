@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SlidersHorizontal, X, Filter } from "lucide-react";
+import { SlidersHorizontal, Filter } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,6 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-  SheetClose
 } from "@/components/ui/sheet";
 import { shopCategories, shopPrices } from "@/data/mockData";
 import { cn } from "@/lib/utils";
@@ -26,7 +25,6 @@ interface FilterSectionProps {
 }
 
 export default function FilterSection({ className }: FilterSectionProps) {
-  // --- State logic (Giữ nguyên) ---
   const [activeCategory, setActiveCategory] = useState<string>("Laptop");
   const [activePrice, setActivePrice] = useState<number[]>([1]);
 
@@ -40,12 +38,9 @@ export default function FilterSection({ className }: FilterSectionProps) {
     );
   };
 
-  // --- Nội dung Filter (Tách ra để dùng chung cho cả Desktop Sidebar và Mobile Drawer) ---
   const FilterContent = () => (
     <div className="space-y-6">
       <Accordion type="multiple" defaultValue={["category", "price"]} className="w-full">
-        
-        {/* 1. CATEGORIES */}
         <AccordionItem value="category" className="border-b-0">
           <AccordionTrigger className="hover:no-underline py-3">
             <span className="font-bold text-base uppercase tracking-wide text-gray-900">
@@ -78,7 +73,6 @@ export default function FilterSection({ className }: FilterSectionProps) {
 
         <Separator className="my-2 bg-gray-100" />
 
-        {/* 2. PRICE */}
         <AccordionItem value="price" className="border-b-0">
           <AccordionTrigger className="hover:no-underline py-3">
             <span className="font-bold text-base uppercase tracking-wide text-gray-900">
@@ -116,7 +110,6 @@ export default function FilterSection({ className }: FilterSectionProps) {
         </AccordionItem>
       </Accordion>
 
-      {/* Button Reset (Optional) */}
       <Button variant="outline" className="w-full border-dashed border-gray-400 hover:border-black hover:bg-gray-50">
         Reset Filter
       </Button>
@@ -125,7 +118,6 @@ export default function FilterSection({ className }: FilterSectionProps) {
 
   return (
     <>
-      {/* --- MOBILE VIEW: Drawer / Sheet (Hiện khi màn hình nhỏ) --- */}
       <div className={cn("lg:hidden mb-6", className)}>
         <Sheet>
           <SheetTrigger asChild>
@@ -150,8 +142,7 @@ export default function FilterSection({ className }: FilterSectionProps) {
         </Sheet>
       </div>
 
-      {/* --- DESKTOP VIEW: Sidebar Card (Hiện khi màn hình lớn) --- */}
-      <div className={cn("hidden lg:block w-[280px] flex-shrink-0", className)}>
+      <div className={cn("hidden lg:block w-[280px] shrink-0", className)}>
         <div className="sticky top-24 bg-white border border-gray-200 rounded-xl p-6 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
           
           <div className="flex items-center justify-between mb-2">
@@ -159,7 +150,6 @@ export default function FilterSection({ className }: FilterSectionProps) {
               <SlidersHorizontal className="w-5 h-5" />
               <span>Filters</span>
             </div>
-            {/* Clear All button nhỏ */}
             <button className="text-xs text-gray-400 hover:text-black underline">
               Clear all
             </button>
@@ -167,7 +157,6 @@ export default function FilterSection({ className }: FilterSectionProps) {
 
           <Separator className="mb-4 mt-2" />
           
-          {/* Render nội dung filter */}
           <FilterContent />
         </div>
       </div>
