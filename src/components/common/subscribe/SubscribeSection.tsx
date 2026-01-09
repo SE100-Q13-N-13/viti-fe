@@ -19,7 +19,7 @@ export default function SubscribeSection() {
                  className="border-none shadow-none focus-visible:ring-0 px-0 bg-transparent"
               />
            </div>
-           <Button type="submit" variant="ghost" className="text-gray-500 font-medium hover:bg-transparent hover:text-black p-0 h-auto">
+           <Button type="submit" variant="ghost" className="text-gray-500 font-medium hover:bg-transparent hover:text-black p-0 h-auto cursor-pointer">
               Signup
            </Button>
         </form>
