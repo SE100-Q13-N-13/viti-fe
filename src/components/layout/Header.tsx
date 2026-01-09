@@ -22,7 +22,7 @@ export default function Header() {
             <Link
               key={link.title}
               to={link.path}
-              className="text-sm font-medium text-gray-600 hover:text-black transition-colors"
+              className="font-medium text-gray-600 hover:text-black transition-colors"
             >
               {link.title}
             </Link>

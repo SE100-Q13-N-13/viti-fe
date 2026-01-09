@@ -89,3 +89,33 @@ export const features = [
     icon: Phone,
   },
 ];
+
+export const shopCategories = [
+  "All",
+  "Laptop",
+  "Laptop Gaming",
+  "PC GVN",
+  "Main, CPU, VGA",
+  "Headphone",
+  "Keyboard"
+];
+
+export const shopPrices = [
+  "All Price",
+  "0 - 1.000.000 ₫",
+  "1.000.000 - 5.000.000 ₫",
+  "5.000.000 - 20.000.000 ₫",
+  "20.000.000 - 35.000.000 ₫",
+  "35.000.000 ₫+"
+];
+
+export const shopProducts = Array(12).fill(null).map((_, i) => ({
+    id: i + 100,
+    name: `Laptop Gaming MSI Cyborg 15 A13UC 2082VN ${i + 1}`,
+    price: 19990000,
+    originalPrice: 20990000,
+    rating: 5,
+    image: "/images/prod-placeholder.png",
+    isNew: i % 3 === 0,
+    discount: i % 2 === 0 ? "-50%" : undefined,
+}));
