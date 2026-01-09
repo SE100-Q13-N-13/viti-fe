@@ -144,3 +144,30 @@ export const productDetail = {
     { label: "OS", value: "Windows 11 Home" },
   ]
 };
+
+export const cartItems = [
+  {
+    id: 1,
+    name: "Laptop Gaming MSI Cyborg 15 A13UC 2082VN",
+    price: 19990000,
+    quantity: 1,
+    color: "Black",
+    image: "/images/prod-cart-1.png",
+  },
+  {
+    id: 2,
+    name: "Laptop Gaming MSI Cyborg 15 A13UC 2082VN",
+    price: 19990000,
+    quantity: 2,
+    color: "Black",
+    image: "/images/prod-cart-2.png",
+  },
+  {
+    id: 3,
+    name: "Laptop Gaming MSI Cyborg 15 A13UC 2082VN",
+    price: 19990000,
+    quantity: 1,
+    color: "Black",
+    image: "/images/prod-cart-3.png",
+  },
+];
