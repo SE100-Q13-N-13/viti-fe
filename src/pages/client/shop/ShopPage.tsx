@@ -3,7 +3,7 @@ import { LayoutGrid, Grid, StretchHorizontal, AlignJustify, ChevronDown } from "
 import Banner from "@/components/common/banner/Banner"
 import SubscribeSection from "@/components/common/subscribe/SubscribeSection";
 import ProductCard from "@/components/common/product/ProductCard";
-import FilterSection from "./components/FilterSection";
+import FilterSection from "@/components/common/filter/FilterSection";
 import { shopProducts } from "@/data/mockData";
 import {
     DropdownMenu,
@@ -18,7 +18,7 @@ export default function ShopPage() {
     return (
         <div className="bg-white min-h-screen">
             <Banner />
-            <div className="max-w-7xl mx-auto px-6 flex flex-col lg:flex-row">
+            <div className="max-w-7xl mx-auto px-6 flex flex-col lg:flex-row py-8 gap-8">
                 <FilterSection />
 
                 <div className="flex-1 mt-8 lg:mt-0">
