@@ -18,7 +18,6 @@ export default function Footer() {
             <a href="#" className="hover:text-white transition-colors">Home</a>
             <a href="#" className="hover:text-white transition-colors">Shop</a>
             <a href="#" className="hover:text-white transition-colors">Product</a>
-            <a href="#" className="hover:text-white transition-colors">Blog</a>
             <a href="#" className="hover:text-white transition-colors">Contact Us</a>
           </nav>
         </div>
