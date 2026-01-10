@@ -108,7 +108,9 @@ export default function InventoryOverviewPage() {
           <CardContent className="p-6">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-gray-600 mb-1">Low Stock Component</p>
+                <p className="text-sm text-gray-600 mb-1">
+                  Low Stock Component
+                </p>
                 <p className="text-2xl font-semibold">2</p>
               </div>
               <Package className="w-8 h-8 text-gray-400" />
@@ -123,7 +125,9 @@ export default function InventoryOverviewPage() {
         <Card className="shadow-sm">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-lg font-semibold">Stock Value</CardTitle>
+              <CardTitle className="text-lg font-semibold">
+                Stock Value
+              </CardTitle>
               <Select defaultValue="month">
                 <SelectTrigger className="w-[140px] h-8 text-sm">
                   <SelectValue placeholder="By Month" />
@@ -138,7 +142,9 @@ export default function InventoryOverviewPage() {
           </CardHeader>
           <CardContent>
             <div className="h-[200px] flex items-center justify-center border rounded-md bg-gray-50">
-              <p className="text-sm text-gray-500">Chart placeholder - Stock Value</p>
+              <p className="text-sm text-gray-500">
+                Chart placeholder - Stock Value
+              </p>
             </div>
             <div className="flex items-center justify-center gap-4 mt-4">
               <div className="flex items-center gap-2">
@@ -161,7 +167,9 @@ export default function InventoryOverviewPage() {
         <Card className="shadow-sm">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-lg font-semibold">On-hand Quantity</CardTitle>
+              <CardTitle className="text-lg font-semibold">
+                On-hand Quantity
+              </CardTitle>
               <Select defaultValue="month">
                 <SelectTrigger className="w-[140px] h-8 text-sm">
                   <SelectValue placeholder="By Month" />
@@ -176,7 +184,9 @@ export default function InventoryOverviewPage() {
           </CardHeader>
           <CardContent>
             <div className="h-[200px] flex items-center justify-center border rounded-md bg-gray-50">
-              <p className="text-sm text-gray-500">Chart placeholder - On-hand Quantity</p>
+              <p className="text-sm text-gray-500">
+                Chart placeholder - On-hand Quantity
+              </p>
             </div>
             <div className="flex items-center justify-center gap-4 mt-4">
               <div className="flex items-center gap-2">
@@ -201,7 +211,9 @@ export default function InventoryOverviewPage() {
         {/* Low Stock Product Table */}
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="text-lg font-semibold">Low Stock Product</CardTitle>
+            <CardTitle className="text-lg font-semibold">
+              Low Stock Product
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="rounded-md border">
@@ -251,7 +263,9 @@ export default function InventoryOverviewPage() {
         {/* Low Stock Component Table */}
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="text-lg font-semibold">Low Stock Component</CardTitle>
+            <CardTitle className="text-lg font-semibold">
+              Low Stock Component
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="rounded-md border">

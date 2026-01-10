@@ -46,7 +46,9 @@ export default function CategoriesPage() {
   const [isNewCategoryOpen, setIsNewCategoryOpen] = useState(false);
   const [isEditCategoryOpen, setIsEditCategoryOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
+    null
+  );
   const [categories, setCategories] = useState<Category[]>([
     {
       id: 1,
@@ -171,7 +173,11 @@ export default function CategoriesPage() {
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-gray-200 rounded flex-shrink-0" />
                         <button
-                          onClick={() => navigate(`/product/categories/${category.name}/attributes`)}
+                          onClick={() =>
+                            navigate(
+                              `/product/categories/${category.name}/attributes`
+                            )
+                          }
                           className="font-medium text-indigo-900 hover:underline cursor-pointer"
                         >
                           {category.name}
