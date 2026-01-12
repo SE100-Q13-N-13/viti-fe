@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from "react-router";
+import { Toaster } from "./components/ui/sonner";
 
 // Auth Pages
 import SignUpPage from "./pages/auth/sign-up";
@@ -25,31 +26,34 @@ import "./App.css";
 
 function App() {
   return (
-    <Routes>
-      <Route path="/sign-up" element={<SignUpPage />} />
-      <Route path="/sign-in" element={<SignInPage />} />
-      
-      <Route element={<ClientLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/shop" element={<ShopPage />} />
-        <Route path="/products" element={<ClientProductPage />} />
-        <Route path="/products/:id" element={<ClientProductDetailPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-      </Route>
+    <>
+      <Routes>
+        <Route path="/sign-up" element={<SignUpPage />} />
+        <Route path="/sign-in" element={<SignInPage />} />
 
-      <Route element={<AdminLayout />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/customer" element={<CustomerPage />} />
-        <Route path="/product" element={<ProductListPage />} />
-        <Route path="/product/productlist" element={<ProductListPage />} />
-        <Route path="/product/detail/:id" element={<ProductDetailPage />} />
-        <Route path="/user" element={<UserPage />} />
-      </Route>
+        <Route element={<ClientLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/shop" element={<ShopPage />} />
+          <Route path="/products" element={<ClientProductPage />} />
+          <Route path="/products/:id" element={<ClientProductDetailPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route element={<AdminLayout />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/customer" element={<CustomerPage />} />
+          <Route path="/product" element={<ProductListPage />} />
+          <Route path="/product/productlist" element={<ProductListPage />} />
+          <Route path="/product/detail/:id" element={<ProductDetailPage />} />
+          <Route path="/user" element={<UserPage />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <Toaster position="top-right" />
+    </>
   );
 }
 
