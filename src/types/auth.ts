@@ -1,18 +1,8 @@
-import { UserRole } from "@/enums/roles";
+import type { UserInfo } from './user';
 
 export interface LoginRequest {
   email?: string;
   password?: string;
-}
-
-export interface UserInfo {
-  id: string;
-  username: string;
-  email: string;
-  roles: UserRole[]; 
-  isFirstLogin: boolean;
-  fullName?: string;
-  phone?: string;
 }
 
 export interface AuthResponseData extends UserInfo {

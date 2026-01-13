@@ -1,6 +1,7 @@
 import axiosClient from "@/lib/axios-client";
 import type { ApiResponse } from "@/types/api";
-import type { AuthResponseData, ChangePasswordRequest, LoginRequest, RegisterRequest, UserInfo, VerifyOtpRequest } from "@/types/auth";
+import type { AuthResponseData, ChangePasswordRequest, LoginRequest, RegisterRequest, VerifyOtpRequest } from "@/types/auth";
+import type { UserInfo } from "@/types/user";
 
 export const authService = {
     login: async (payload: LoginRequest) => {
