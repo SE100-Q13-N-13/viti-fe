@@ -26,10 +26,12 @@ import {
   ArrowUpDown,
 } from "lucide-react";
 import { useState } from "react";
+import { productCategories as initialCategories } from "@/data/mockData";
 import { useNavigate } from "react-router";
 import NewCategoryDialog from "./NewCategory";
 import EditCategoryDialog from "./EditCategory";
-import DeleteCategoryDialog from "./DeleteCategory";
+import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
+import { CURRENT_USER } from "@/constants/user";
 
 interface Category {
   id: number;
@@ -111,7 +113,7 @@ export default function CategoriesPage() {
         </div>
         <div className="flex items-center gap-4">
           <span className="text-sm text-gray-600">
-            Welcome Admin Nguyen Van A
+            Welcome {CURRENT_USER.role} {CURRENT_USER.name}
           </span>
           <Button variant="outline" size="icon">
             <BellIcon className="w-4 h-4" />
@@ -140,101 +142,97 @@ export default function CategoriesPage() {
           <h2 className="text-lg font-semibold mb-6">List</h2>
 
           {/* Table */}
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-gray-50">
-                  <TableHead className="w-[250px]">
-                    <div className="flex items-center gap-2">Name</div>
-                  </TableHead>
-                  <TableHead className="w-[300px]">Description</TableHead>
-                  <TableHead className="w-[150px]">
-                    <div className="flex items-center gap-2">
-                      Parent
-                      <ArrowUpDown className="w-4 h-4" />
-                    </div>
-                  </TableHead>
-                  <TableHead className="w-[150px]">
-                    <div className="flex items-center gap-2">
-                      Number of Product
-                      <ArrowUpDown className="w-4 h-4" />
-                    </div>
-                  </TableHead>
-                  <TableHead className="w-[120px]">Status</TableHead>
-                  <TableHead className="w-[120px] text-center">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {categories.map((category) => (
-                  <TableRow key={category.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gray-200 rounded flex-shrink-0" />
-                        <button
-                          onClick={() =>
-                            navigate(
-                              `/product/categories/${category.name}/attributes`
-                            )
-                          }
-                          className="font-medium text-indigo-900 hover:underline cursor-pointer"
-                        >
-                          {category.name}
-                        </button>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-gray-600">
-                      {category.description}
-                    </TableCell>
-                    <TableCell className="text-gray-600">
-                      {category.parent || "-"}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      {category.productCount}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          category.status === "Active" ? "default" : "secondary"
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-gray-50">
+                <TableHead className="w-[250px]">
+                  <div className="flex items-center gap-2">Name</div>
+                </TableHead>
+                <TableHead className="w-[300px]">Description</TableHead>
+                <TableHead className="w-[150px]">
+                  <div className="flex items-center gap-2">
+                    Parent
+                    <ArrowUpDown className="w-4 h-4" />
+                  </div>
+                </TableHead>
+                <TableHead className="w-[150px]">
+                  <div className="flex items-center gap-2">
+                    Number of Product
+                    <ArrowUpDown className="w-4 h-4" />
+                  </div>
+                </TableHead>
+                <TableHead className="w-[120px]">Status</TableHead>
+                <TableHead className="w-[120px] text-center">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {categories.map((category) => (
+                <TableRow key={category.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-gray-200 rounded flex-shrink-0" />
+                      <button
+                        onClick={() =>
+                          navigate(
+                            `/product/categories/${category.name}/attributes`
+                          )
                         }
-                        className={
-                          category.status === "Active"
-                            ? "bg-blue-100 text-blue-700 hover:bg-blue-100"
-                            : "bg-gray-100 text-gray-700 hover:bg-gray-100"
-                        }
+                        className="font-medium text-indigo-900 hover:underline cursor-pointer"
                       >
-                        {category.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center justify-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => handleEdit(category)}
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => handleDelete(category)}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <MoreHorizontal className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                        {category.name}
+                      </button>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-gray-600">
+                    {category.description}
+                  </TableCell>
+                  <TableCell className="text-gray-600">
+                    {category.parent || "-"}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {category.productCount}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={
+                        category.status === "Active" ? "default" : "secondary"
+                      }
+                      className={
+                        category.status === "Active"
+                          ? "bg-blue-100 text-blue-700 hover:bg-blue-100"
+                          : "bg-gray-100 text-gray-700 hover:bg-gray-100"
+                      }
+                    >
+                      {category.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center justify-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => handleEdit(category)}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => handleDelete(category)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <MoreHorizontal className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
 
           {/* Pagination */}
           <div className="flex items-center justify-between mt-6">
@@ -273,11 +271,12 @@ export default function CategoriesPage() {
       />
 
       {/* Delete Category Dialog */}
-      <DeleteCategoryDialog
+      <DeleteConfirmDialog
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
         onConfirm={handleDeleteConfirm}
-        categoryName={selectedCategory?.name || ""}
+        itemName={selectedCategory?.name || ""}
+        contextMessage="from the category list"
       />
     </div>
   );

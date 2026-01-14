@@ -48,7 +48,7 @@ export default function EditCategoryDialog({
   });
 
   useEffect(() => {
-    if (category) {
+    if (open && category) {
       setFormData({
         name: category.name,
         description: category.description,
@@ -56,7 +56,7 @@ export default function EditCategoryDialog({
         status: category.status,
       });
     }
-  }, [category]);
+  }, [open, category]);
 
   const handleUpdate = () => {
     if (category) {

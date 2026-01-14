@@ -7,6 +7,7 @@ import SignInPage from "./pages/auth/sign-in";
 // Admin Pages
 import DashboardPage from "./pages/dashboard/Dashboard";
 import CustomerPage from "./pages/dashboard/Customer/Customer";
+import CustomerDetailPage from "./pages/dashboard/Customer/CustomerDetail";
 import ProductListPage from "./pages/dashboard/Product/ProductList";
 import ProductDetailPage from "./pages/dashboard/Product/ProductDetail";
 import CategoriesPage from "./pages/dashboard/Product/Categories";
@@ -18,7 +19,19 @@ import SuppliersPage from "./pages/dashboard/Procurement/Suppliers";
 import PurchaseOrdersPage from "./pages/dashboard/Procurement/PurchaseOrders";
 import SupplierDetailPage from "./pages/dashboard/Procurement/SupplierDetail";
 import PurchaseOrderDetailPage from "./pages/dashboard/Procurement/PurchaseOrderDetail";
+import POSPage from "./pages/dashboard/Sales/POS";
+import OrdersPage from "./pages/dashboard/Sales/Orders";
+import WarrantyTicketsPage from "./pages/dashboard/Warranty/WarrantyTickets";
+import WarrantyTicketDetailPage from "./pages/dashboard/Warranty/WarrantyTicketDetail";
+import ServiceTypesPage from "./pages/dashboard/Warranty/ServiceTypes";
+import PartsAndComponentsPage from "./pages/dashboard/Warranty/PartsAndComponents";
 import UserPage from "./pages/dashboard/User";
+import AuditLogsPage from "./pages/dashboard/AuditLogs";
+import ConfigurationsPage from "./pages/dashboard/System/Configurations";
+import UserAccountsPage from "./pages/dashboard/UsersRoles/UserAccounts";
+import RolesPermissionsPage from "./pages/dashboard/UsersRoles/RolesPermissions";
+import PromotionListPage from "./pages/dashboard/Promotions/PromotionList";
+import PromotionDetailPage from "./pages/dashboard/Promotions/PromotionDetail";
 import AdminLayout from "./components/layout/AdminLayout";
 
 // Client Pages
@@ -51,6 +64,10 @@ function App() {
       <Route element={<AdminLayout />}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/customer" element={<CustomerPage />} />
+        <Route
+          path="/customer/:customerName"
+          element={<CustomerDetailPage />}
+        />
         <Route path="/product" element={<ProductListPage />} />
         <Route path="/product/productlist" element={<ProductListPage />} />
         <Route path="/product/categories" element={<CategoriesPage />} />
@@ -65,10 +82,50 @@ function App() {
         <Route path="/inventory/transactions" element={<TransactionsPage />} />
         <Route path="/procurement" element={<SuppliersPage />} />
         <Route path="/procurement/suppliers" element={<SuppliersPage />} />
-        <Route path="/procurement/suppliers/:supplierName" element={<SupplierDetailPage />} />
-        <Route path="/procurement/purchase-orders" element={<PurchaseOrdersPage />} />
-        <Route path="/procurement/purchase-orders/:poNumber" element={<PurchaseOrderDetailPage />} />
+        <Route
+          path="/procurement/suppliers/:supplierName"
+          element={<SupplierDetailPage />}
+        />
+        <Route
+          path="/procurement/purchase-orders"
+          element={<PurchaseOrdersPage />}
+        />
+        <Route
+          path="/procurement/purchase-orders/:poNumber"
+          element={<PurchaseOrderDetailPage />}
+        />
+        <Route path="/sales" element={<POSPage />} />
+        <Route path="/sales/pos" element={<POSPage />} />
+        <Route path="/sales/orders" element={<OrdersPage />} />
+        <Route path="/warranty" element={<WarrantyTicketsPage />} />
+        <Route path="/warranty/tickets" element={<WarrantyTicketsPage />} />
+        <Route
+          path="/warranty/tickets/:ticketNo"
+          element={<WarrantyTicketDetailPage />}
+        />
+        <Route path="/warranty/service-types" element={<ServiceTypesPage />} />
+        <Route
+          path="/warranty/parts-components"
+          element={<PartsAndComponentsPage />}
+        />
         <Route path="/user" element={<UserPage />} />
+        <Route path="/audit-logs" element={<AuditLogsPage />} />
+        <Route path="/system" element={<ConfigurationsPage />} />
+        <Route path="/system/configurations" element={<ConfigurationsPage />} />
+        <Route path="/users-roles" element={<UserAccountsPage />} />
+        <Route
+          path="/users-roles/user-accounts"
+          element={<UserAccountsPage />}
+        />
+        <Route
+          path="/users-roles/roles-permissions"
+          element={<RolesPermissionsPage />}
+        />
+        <Route path="/promotions" element={<PromotionListPage />} />
+        <Route
+          path="/promotions/:promotionCode"
+          element={<PromotionDetailPage />}
+        />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

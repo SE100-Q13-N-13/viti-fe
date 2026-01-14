@@ -75,8 +75,8 @@ export default function NewCategoryDialog({
 
         <div className="space-y-6 overflow-y-auto max-h-[calc(90vh-150px)] py-4">
           {/* Category Information */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
+          <div className="grid grid-cols-2 gap-4 pl-1">
+            <div className="space-y-2 ">
               <Label htmlFor="name">Name</Label>
               <Input
                 id="name"
