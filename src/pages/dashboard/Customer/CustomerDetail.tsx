@@ -41,7 +41,10 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
-import { customerOrders as initialOrders, customerAddresses as initialAddresses } from "@/data/mockData";
+import {
+  customerOrders as initialOrders,
+  customerAddresses as initialAddresses,
+} from "@/data/mockData";
 import { useParams, useNavigate } from "react-router";
 
 interface Order {

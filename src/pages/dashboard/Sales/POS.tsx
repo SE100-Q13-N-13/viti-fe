@@ -29,7 +29,10 @@ import {
   BellIcon,
 } from "lucide-react";
 import { useState } from "react";
-import { posProducts, posPromotions as initialPromotions } from "@/data/mockData";
+import {
+  posProducts,
+  posPromotions as initialPromotions,
+} from "@/data/mockData";
 import { CURRENT_USER } from "@/constants/user";
 
 interface Product {

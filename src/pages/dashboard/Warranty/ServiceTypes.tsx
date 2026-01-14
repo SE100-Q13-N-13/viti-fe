@@ -46,7 +46,8 @@ export default function ServiceTypesPage() {
     id: number;
     name: string;
   } | null>(null);
-  const [serviceTypes, setServiceTypes] = useState<ServiceType[]>(initialServiceTypes);
+  const [serviceTypes, setServiceTypes] =
+    useState<ServiceType[]>(initialServiceTypes);
 
   const [newService, setNewService] = useState({
     name: "",

@@ -1453,7 +1453,7 @@ export const partsAndComponents = [
   },
   {
     id: 11,
-    name: "HDD 1TB 2.5\"",
+    name: 'HDD 1TB 2.5"',
     partNumber: "HDD1TB25",
     category: "Storage",
     unitPrice: "$ 550,000",
@@ -2448,7 +2448,7 @@ export const purchaseOrderItems = [
   },
   {
     id: 11,
-    product: "HDD 1TB 2.5\"",
+    product: 'HDD 1TB 2.5"',
     sku: "HDD1TB25",
     referenceTicket: "REF-011",
     quantityOrdered: 35,

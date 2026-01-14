@@ -48,7 +48,8 @@ export default function ConfigurationsPage() {
     id: number;
     key: string;
   } | null>(null);
-  const [configurations, setConfigurations] = useState<Configuration[]>(initialConfigs);
+  const [configurations, setConfigurations] =
+    useState<Configuration[]>(initialConfigs);
 
   const filteredConfigurations = configurations.filter(
     (config) =>

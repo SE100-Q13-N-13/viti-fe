@@ -405,11 +405,7 @@ export default function PurchaseOrderDetailPage() {
                       <Input
                         value={item.unitPrice}
                         onChange={(e) =>
-                          handleItemChange(
-                            item.id,
-                            "unitPrice",
-                            e.target.value
-                          )
+                          handleItemChange(item.id, "unitPrice", e.target.value)
                         }
                         disabled={!isEditing}
                       />
@@ -418,11 +414,7 @@ export default function PurchaseOrderDetailPage() {
                       <Input
                         value={item.subtotal}
                         onChange={(e) =>
-                          handleItemChange(
-                            item.id,
-                            "subtotal",
-                            e.target.value
-                          )
+                          handleItemChange(item.id, "subtotal", e.target.value)
                         }
                         disabled={!isEditing}
                       />
