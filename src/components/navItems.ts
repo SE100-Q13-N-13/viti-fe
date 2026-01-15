@@ -62,11 +62,17 @@ export const navItems: NavItem[] = [
       { title: "Orders", path: "/sales/orders" },
     ],
   },
+
   {
     title: "Customers",
     path: "/customer",
     icon: Users,
+    subItems: [
+      { title: "Customer List", path: "/customer" },
+      { title: "Customer Tiers", path: "/customer/tiers" },
+    ],
   },
+
   {
     title: "Warranty & Service",
     path: "/warranty",

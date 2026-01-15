@@ -29,7 +29,6 @@ import {
   Pagination,
   PaginationContent,
   PaginationItem,
-  PaginationLink,
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
@@ -42,82 +41,123 @@ import {
   MoreHorizontal,
   BellIcon,
   TrendingUp,
+  Loader2,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { CURRENT_USER } from "@/constants/user";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
-import { dashboardCustomers } from "@/data/mockData";
-
-interface Customer {
-  id: number;
-  name: string;
-  phone: string;
-  tier: string;
-  lifetimeSpent: string;
-  loyaltyPoint: number;
-  lastPurchase: string;
-  daysAgo: number;
-}
+import { customerService } from "@/services/customer.service";
+import { customerTierService } from "@/services/customer-tier.service";
+import type { Customer, CustomerTier } from "@/types/customer";
+import { toast } from "sonner";
+import { format } from "date-fns";
 
 export default function CustomerPage() {
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(true);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [activeTiers, setActiveTiers] = useState<CustomerTier[]>([]);
+  
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isNewCustomerOpen, setIsNewCustomerOpen] = useState(false);
   const [customerToDelete, setCustomerToDelete] = useState<{
-    id: number;
+    id: string;
     name: string;
   } | null>(null);
-  const [customers, setCustomers] = useState<Customer[]>(dashboardCustomers);
+
+  const [newCustomer, setNewCustomer] = useState({
+    fullName: "",
+    phone: "",
+    email: "",
+    tierId: "",
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // TODO: implement pagination later
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  const [newCustomer, setNewCustomer] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    tier: "BRONZE",
-  });
+  const fetchData = async () => {
+    setIsLoading(true);
+    try {
+      const [custRes, tierRes] = await Promise.all([
+        customerService.getCustomers(),
+        customerTierService.getActiveTiers()
+      ]);
 
-  // Calculate pagination
-  const totalPages = Math.ceil(customers.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentCustomers = customers.slice(startIndex, endIndex);
+      if (custRes.statusCode === 200 && custRes.data) {
+        setCustomers(custRes.data);
+      }
+      if (tierRes.statusCode === 200 && tierRes.data) {
+        setActiveTiers(tierRes.data);
+      }
+    } catch (error) {
+      toast.error("Failed to fetch data");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-  const handleDeleteClick = (customer: { id: number; name: string }) => {
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleDeleteClick = (customer: { id: string; name: string }) => {
     setCustomerToDelete(customer);
     setIsDeleteDialogOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
     if (customerToDelete) {
-      setCustomers(customers.filter((c) => c.id !== customerToDelete.id));
+      try {
+        await customerService.deleteCustomer(customerToDelete.id);
+        toast.success("Customer deleted successfully");
+        setCustomers(customers.filter((c) => c.id !== customerToDelete.id));
+      } catch (error) {
+        toast.error("Failed to delete customer");
+      }
       setIsDeleteDialogOpen(false);
       setCustomerToDelete(null);
     }
   };
 
-  const handleAddCustomer = () => {
-    const customer: Customer = {
-      id: Math.max(...customers.map((c) => c.id)) + 1,
-      name: newCustomer.name,
-      phone: newCustomer.phone,
-      tier: newCustomer.tier,
-      lifetimeSpent: "$ 0",
-      loyaltyPoint: 0,
-      lastPurchase: new Date().toLocaleString(),
-      daysAgo: 0,
-    };
-    setCustomers([customer, ...customers]);
-    setIsNewCustomerOpen(false);
-    setNewCustomer({
-      name: "",
-      phone: "",
-      email: "",
-      tier: "BRONZE",
-    });
+  const handleAddCustomer = async () => {
+    if (!newCustomer.fullName || !newCustomer.phone || !newCustomer.tierId) {
+        toast.warning("Please fill required fields");
+        return;
+    }
+    
+    setIsSubmitting(true);
+    try {
+      const res = await customerService.createCustomer({
+        fullName: newCustomer.fullName,
+        phone: newCustomer.phone,
+        email: newCustomer.email,
+        tierId: newCustomer.tierId,
+      });
+
+      if (res.statusCode === 200 || res.statusCode === 201) {
+        toast.success("Customer added successfully");
+        setIsNewCustomerOpen(false);
+        setNewCustomer({ fullName: "", phone: "", email: "", tierId: "" });
+        fetchData();
+      } else {
+        toast.error(res.message || "Failed to add customer");
+      }
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Error adding customer");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  // TODO: delete after implementing pagination
+  const totalPages = Math.ceil(customers.length / itemsPerPage);
+  const currentCustomers = customers.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
 
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
@@ -218,140 +258,98 @@ export default function CustomerPage() {
         </Button>
       </div>
 
-      {/* Main Card */}
+      {/* Main Table */}
       <Card className="shadow-md">
         <CardContent className="p-6">
-          {/* Search Bar */}
+          {/* Search */}
           <div className="flex items-center gap-3 mb-6">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <Input
-                placeholder="Search by Name, Phone or Email"
-                className="pl-10 bg-white"
-              />
+              <Input placeholder="Search by Name, Phone or Email" className="pl-10 bg-white" />
             </div>
-
-            <Button variant="outline" className="shrink-0">
-              All tiers
-            </Button>
           </div>
 
-          {/* Table */}
-          <div className="rounded-md ">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-gray-50">
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Tier</TableHead>
-                  <TableHead>Lifetime Spent</TableHead>
-                  <TableHead>Loyalty Point</TableHead>
-                  <TableHead>Last Purchase</TableHead>
-                  <TableHead className="text-center">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {currentCustomers.map((customer) => (
-                  <TableRow key={customer.id}>
-                    <TableCell>
-                      <button
-                        onClick={() => navigate(`/customer/${customer.name}`)}
-                        className="text-left hover:text-indigo-900"
-                      >
-                        <div className="font-medium text-gray-900">
-                          {customer.name}
-                        </div>
-                        <div className="text-sm text-gray-500">
-                          {customer.phone}
-                        </div>
-                      </button>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-100">
-                        {customer.tier}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="font-medium text-gray-900">
-                      {customer.lifetimeSpent}
-                    </TableCell>
-                    <TableCell className="text-gray-700">
-                      {customer.loyaltyPoint}
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-gray-700">
-                        {customer.lastPurchase}
-                      </div>
-                      <div className="text-sm text-gray-500">
-                        {customer.daysAgo} days ago
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center justify-center gap-2">
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() =>
-                            handleDeleteClick({
-                              id: customer.id,
-                              name: customer.name,
-                            })
-                          }
+          {isLoading ? (
+             <div className="flex justify-center py-10"><Loader2 className="animate-spin" /></div>
+          ) : (
+            <div className="rounded-md border">
+                <Table>
+                <TableHeader>
+                    <TableRow className="bg-gray-50">
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Tier</TableHead>
+                    <TableHead>Total Spent</TableHead>
+                    <TableHead>Points</TableHead>
+                    <TableHead>Created At</TableHead>
+                    <TableHead className="text-center">Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {currentCustomers.map((customer) => (
+                    <TableRow key={customer.id}>
+                        <TableCell>
+                        <button
+                            onClick={() => navigate(`/customer/${customer.id}`)}
+                            className="text-left hover:text-indigo-900 cursor-pointer"
                         >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <MoreHorizontal className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                            <div className="font-medium text-gray-900">{customer.fullName}</div>
+                            <div className="text-sm text-gray-500">{customer.phone}</div>
+                            <div className="text-xs text-gray-400">{customer.email}</div>
+                        </button>
+                        </TableCell>
+                        <TableCell>
+                        <Badge variant="secondary" className="bg-blue-50 text-blue-700 hover:bg-blue-50 border-blue-100">
+                            {customer.tier?.name || "N/A"}
+                        </Badge>
+                        </TableCell>
+                        <TableCell className="font-medium text-gray-900">
+                        {customer.totalPurchase?.toLocaleString('vi-VN')}₫
+                        </TableCell>
+                        <TableCell className="text-gray-700">
+                        {customer.loyaltyPoint?.pointsAvailable || 0}
+                        </TableCell>
+                        <TableCell className="text-sm text-gray-500">
+                        {customer.createdAt ? format(new Date(customer.createdAt), 'dd/MM/yyyy') : '-'}
+                        </TableCell>
+                        <TableCell>
+                        <div className="flex items-center justify-center gap-2">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500 hover:text-indigo-600 cursor-pointer">
+                            <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-gray-500 hover:text-red-600 cursor-pointer"
+                            onClick={() => handleDeleteClick({ id: customer.id, name: customer.fullName })}
+                            >
+                            <Trash2 className="w-4 h-4" />
+                            </Button>
+                        </div>
+                        </TableCell>
+                    </TableRow>
+                    ))}
+                </TableBody>
+                </Table>
+            </div>
+          )}
 
           {/* Pagination */}
-          <div className="flex items-center justify-between mt-6">
+          <div className="items-center justify-between mt-6">
+            <div className="text-sm text-gray-500">
+                Page {currentPage} of {totalPages}
+            </div>
             <Pagination>
               <PaginationContent>
                 <PaginationItem>
-                  <PaginationPrevious
-                    onClick={() =>
-                      setCurrentPage((prev) => Math.max(1, prev - 1))
-                    }
-                    className={
-                      currentPage === 1
-                        ? "pointer-events-none opacity-50"
-                        : "cursor-pointer"
-                    }
+                  <PaginationPrevious 
+                    onClick={() => setCurrentPage(p => Math.max(1, p-1))}
+                    className="cursor-pointer"
                   />
                 </PaginationItem>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                  (page) => (
-                    <PaginationItem key={page}>
-                      <PaginationLink
-                        onClick={() => setCurrentPage(page)}
-                        isActive={currentPage === page}
-                        className="cursor-pointer"
-                      >
-                        {page}
-                      </PaginationLink>
-                    </PaginationItem>
-                  )
-                )}
                 <PaginationItem>
-                  <PaginationNext
-                    onClick={() =>
-                      setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-                    }
-                    className={
-                      currentPage === totalPages
-                        ? "pointer-events-none opacity-50"
-                        : "cursor-pointer"
-                    }
+                  <PaginationNext 
+                    onClick={() => setCurrentPage(p => Math.min(totalPages, p+1))}
+                    className="cursor-pointer"
                   />
                 </PaginationItem>
               </PaginationContent>
@@ -364,19 +362,15 @@ export default function CustomerPage() {
       <Dialog open={isNewCustomerOpen} onOpenChange={setIsNewCustomerOpen}>
         <DialogContent className="max-w-[500px] bg-white">
           <DialogHeader>
-            <DialogTitle className="text-xl font-semibold">
-              New Customer
-            </DialogTitle>
+            <DialogTitle>New Customer</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div>
               <Label>Full Name *</Label>
               <Input
-                value={newCustomer.name}
-                onChange={(e) =>
-                  setNewCustomer({ ...newCustomer, name: e.target.value })
-                }
+                value={newCustomer.fullName}
+                onChange={(e) => setNewCustomer({ ...newCustomer, fullName: e.target.value })}
                 placeholder="Enter customer name"
                 className="mt-1"
               />
@@ -385,9 +379,7 @@ export default function CustomerPage() {
               <Label>Phone *</Label>
               <Input
                 value={newCustomer.phone}
-                onChange={(e) =>
-                  setNewCustomer({ ...newCustomer, phone: e.target.value })
-                }
+                onChange={(e) => setNewCustomer({ ...newCustomer, phone: e.target.value })}
                 placeholder="Enter phone number"
                 className="mt-1"
               />
@@ -396,46 +388,37 @@ export default function CustomerPage() {
               <Label>Email</Label>
               <Input
                 value={newCustomer.email}
-                onChange={(e) =>
-                  setNewCustomer({ ...newCustomer, email: e.target.value })
-                }
+                onChange={(e) => setNewCustomer({ ...newCustomer, email: e.target.value })}
                 placeholder="Enter email address"
                 className="mt-1"
               />
             </div>
             <div>
-              <Label>Tier</Label>
+              <Label>Tier *</Label>
               <Select
-                value={newCustomer.tier}
-                onValueChange={(value) =>
-                  setNewCustomer({ ...newCustomer, tier: value })
-                }
+                value={newCustomer.tierId}
+                onValueChange={(value) => setNewCustomer({ ...newCustomer, tierId: value })}
               >
                 <SelectTrigger className="mt-1">
-                  <SelectValue />
+                  <SelectValue placeholder="Select a tier" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="BRONZE">BRONZE</SelectItem>
-                  <SelectItem value="SILVER">SILVER</SelectItem>
-                  <SelectItem value="GOLD">GOLD</SelectItem>
-                  <SelectItem value="PLATINUM">PLATINUM</SelectItem>
+                  {activeTiers.map(tier => (
+                      <SelectItem key={tier.id} value={tier.id}>{tier.name}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
           </div>
 
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setIsNewCustomerOpen(false)}
-            >
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setIsNewCustomerOpen(false)}>Cancel</Button>
             <Button
               className="bg-indigo-900 hover:bg-indigo-800 text-white"
               onClick={handleAddCustomer}
-              disabled={!newCustomer.name || !newCustomer.phone}
+              disabled={isSubmitting}
             >
+              {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Add Customer
             </Button>
           </DialogFooter>
