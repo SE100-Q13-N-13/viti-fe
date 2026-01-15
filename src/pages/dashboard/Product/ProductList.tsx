@@ -37,7 +37,7 @@ import { toast } from "sonner";
 export default function ProductListPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const categoryFilter = searchParams.get('category');
+  const categoryFilter = searchParams.get("category");
   const [isNewProductOpen, setIsNewProductOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState<{
@@ -61,13 +61,15 @@ export default function ProductListPage() {
       const response = await productService.getAllProducts();
       if (response.data) {
         setAllProducts(response.data);
-        
+
         // Filter products by category if category filter is provided
         if (categoryFilter) {
           const filtered = response.data.filter((product) => {
             // Match products where category name or parent category name matches
-            return product.categoryName === categoryFilter || 
-                   product.parentCategoryName === categoryFilter;
+            return (
+              product.categoryName === categoryFilter ||
+              product.parentCategoryName === categoryFilter
+            );
           });
           setProducts(filtered);
         } else {
