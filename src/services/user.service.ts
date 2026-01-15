@@ -1,6 +1,12 @@
 import axiosClient from "@/lib/axios-client";
 import type { ApiResponse } from "@/types/api";
-import type { UserInfo, UserAddress, CreateAddressRequest, Province, Commune } from "@/types/user";
+import type {
+  UserInfo,
+  UserAddress,
+  CreateAddressRequest,
+  Province,
+  Commune,
+} from "@/types/user";
 
 export interface Address {
   id: string;
@@ -55,4 +61,4 @@ export const userService = {
       `/users/addresses/${addressId}`
     );
   },
-
+};
