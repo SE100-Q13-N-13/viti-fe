@@ -12,6 +12,9 @@ import CustomerTierPage from "./pages/dashboard/Customer/CustomerTier";
 import CustomerDetailPage from "./pages/dashboard/Customer/CustomerDetail";
 import ProductListPage from "./pages/dashboard/Product/ProductList";
 import ProductDetailPage from "./pages/dashboard/Product/ProductDetail";
+import ProductEditPage from "./pages/dashboard/Product/ProductEdit";
+import CategoryPage from "./pages/dashboard/Category/Category";
+import CategoryEditPage from "./pages/dashboard/Category/CategoryEdit";
 import CategoriesPage from "./pages/dashboard/Product/Categories";
 import AttributesPage from "./pages/dashboard/Product/Attributes";
 import InventoryOverviewPage from "./pages/dashboard/Inventory/InventoryOverview";
@@ -76,17 +79,28 @@ function App() {
 
           <Route path="/product" element={<ProductListPage />} />
           <Route path="/product/productlist" element={<ProductListPage />} />
+          <Route path="/product/detail/:id" element={<ProductDetailPage />} />
+          <Route path="/product/edit/:id" element={<ProductEditPage />} />
+
+          <Route path="/category" element={<CategoryPage />} />
+          <Route path="/category/:id/edit" element={<CategoryEditPage />} />
+
           <Route path="/product/categories" element={<CategoriesPage />} />
           <Route
             path="/product/categories/:categoryName/attributes"
             element={<AttributesPage />}
           />
-          <Route path="/product/detail/:id" element={<ProductDetailPage />} />
 
           <Route path="/inventory" element={<InventoryOverviewPage />} />
-          <Route path="/inventory/overview" element={<InventoryOverviewPage />} />
+          <Route
+            path="/inventory/overview"
+            element={<InventoryOverviewPage />}
+          />
           <Route path="/inventory/all" element={<AllInventoryPage />} />
-          <Route path="/inventory/transactions" element={<TransactionsPage />} />
+          <Route
+            path="/inventory/transactions"
+            element={<TransactionsPage />}
+          />
 
           <Route path="/procurement" element={<SuppliersPage />} />
           <Route path="/procurement/suppliers" element={<SuppliersPage />} />
@@ -113,7 +127,10 @@ function App() {
             path="/warranty/tickets/:ticketNo"
             element={<WarrantyTicketDetailPage />}
           />
-          <Route path="/warranty/service-types" element={<ServiceTypesPage />} />
+          <Route
+            path="/warranty/service-types"
+            element={<ServiceTypesPage />}
+          />
           <Route
             path="/warranty/parts-components"
             element={<PartsAndComponentsPage />}
@@ -123,7 +140,10 @@ function App() {
           <Route path="/audit-logs" element={<AuditLogsPage />} />
 
           <Route path="/system" element={<ConfigurationsPage />} />
-          <Route path="/system/configurations" element={<ConfigurationsPage />} />
+          <Route
+            path="/system/configurations"
+            element={<ConfigurationsPage />}
+          />
 
           <Route path="/users-roles" element={<UserAccountsPage />} />
           <Route

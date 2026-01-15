@@ -25,9 +25,10 @@ import {
   BellIcon,
   ArrowUpDown,
 } from "lucide-react";
-import { useState } from "react";
-import { productCategories as initialCategories } from "@/data/mockData";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
+import { categoryService } from "@/services/category.service";
+import { toast } from "sonner";
 import NewCategoryDialog from "./NewCategory";
 import EditCategoryDialog from "./EditCategory";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
@@ -51,32 +52,40 @@ export default function CategoriesPage() {
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
     null
   );
-  const [categories, setCategories] = useState<Category[]>([
-    {
-      id: 1,
-      name: "Laptop",
-      description: "Lorem ipsum dolor sit amet consectetur adipiscing elit.",
-      parent: "",
-      productCount: 500,
-      status: "Active",
-    },
-    {
-      id: 2,
-      name: "Laptop Gaming",
-      description: "Lorem ipsum dolor sit amet consectetur adipiscing elit.",
-      parent: "Laptop",
-      productCount: 121,
-      status: "Active",
-    },
-    {
-      id: 3,
-      name: "Laptop Student",
-      description: "Lorem ipsum dolor sit amet consectetur adipiscing elit.",
-      parent: "Laptop",
-      productCount: 10,
-      status: "Inactive",
-    },
-  ]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [apiCategories, setApiCategories] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+
+  const fetchCategories = async () => {
+    try {
+      setLoading(true);
+      const response = await categoryService.getAllCategories();
+      if (response.data) {
+        setApiCategories(response.data);
+        // Convert API categories to display format and store full API data
+        const displayCategories: Category[] = response.data.map((cat) => ({
+          id: parseInt(cat.id.slice(0, 8), 16), // Use first 8 chars of UUID as number
+          name: cat.name,
+          description: cat.description || "No description",
+          parent: cat.parentName || "",
+          productCount: 0, // TODO: Get actual product count from API
+          status: "Active" as const,
+          image: cat.imageUrl,
+        }));
+        setCategories(displayCategories);
+      }
+    } catch (error: unknown) {
+      const errorMsg =
+        error instanceof Error ? error.message : "Failed to load categories";
+      toast.error(errorMsg);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleEdit = (category: Category) => {
     setSelectedCategory(category);
@@ -88,17 +97,32 @@ export default function CategoriesPage() {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleUpdateCategory = (updatedCategory: Category) => {
-    setCategories(
-      categories.map((cat) =>
-        cat.id === updatedCategory.id ? updatedCategory : cat
-      )
-    );
+  const handleUpdateCategory = () => {
+    fetchCategories();
   };
 
-  const handleDeleteConfirm = () => {
-    if (selectedCategory) {
-      setCategories(categories.filter((cat) => cat.id !== selectedCategory.id));
+  const handleDeleteConfirm = async () => {
+    if (!selectedCategory) return;
+
+    try {
+      // Find the original API category to get the UUID
+      const response = await categoryService.getAllCategories();
+      const apiCategory = response.data?.find(
+        (cat) => cat.name === selectedCategory.name
+      );
+
+      if (apiCategory) {
+        await categoryService.deleteCategory(apiCategory.id);
+        toast.success("Category deleted successfully");
+        fetchCategories();
+      } else {
+        toast.error("Category not found");
+      }
+    } catch (error: unknown) {
+      const errorMsg =
+        error instanceof Error ? error.message : "Failed to delete category";
+      toast.error(errorMsg);
+    } finally {
       setIsDeleteDialogOpen(false);
       setSelectedCategory(null);
     }
@@ -166,71 +190,95 @@ export default function CategoriesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {categories.map((category) => (
-                <TableRow key={category.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-gray-200 rounded flex-shrink-0" />
-                      <button
-                        onClick={() =>
-                          navigate(
-                            `/product/categories/${category.name}/attributes`
-                          )
-                        }
-                        className="font-medium text-indigo-900 hover:underline cursor-pointer"
-                      >
-                        {category.name}
-                      </button>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-gray-600">
-                    {category.description}
-                  </TableCell>
-                  <TableCell className="text-gray-600">
-                    {category.parent || "-"}
-                  </TableCell>
-                  <TableCell className="text-center">
-                    {category.productCount}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        category.status === "Active" ? "default" : "secondary"
-                      }
-                      className={
-                        category.status === "Active"
-                          ? "bg-blue-100 text-blue-700 hover:bg-blue-100"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-100"
-                      }
-                    >
-                      {category.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleEdit(category)}
-                      >
-                        <Edit className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleDelete(category)}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <MoreHorizontal className="w-4 h-4" />
-                      </Button>
-                    </div>
+              {loading ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="text-center py-10 text-gray-500"
+                  >
+                    Loading categories...
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : categories.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="text-center py-10 text-gray-500"
+                  >
+                    No categories found
+                  </TableCell>
+                </TableRow>
+              ) : (
+                categories.map((category) => (
+                  <TableRow key={category.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={category.image || "/placeholder-category.png"}
+                          alt={category.name}
+                          className="w-10 h-10 rounded object-cover flex-shrink-0"
+                        />
+                        <button
+                          onClick={() =>
+                            navigate(
+                              `/product/categories/${category.name}/attributes`
+                            )
+                          }
+                          className="font-medium text-indigo-900 hover:underline cursor-pointer"
+                        >
+                          {category.name}
+                        </button>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-gray-600">
+                      {category.description}
+                    </TableCell>
+                    <TableCell className="text-gray-600">
+                      {category.parent || "-"}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      {category.productCount}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          category.status === "Active" ? "default" : "secondary"
+                        }
+                        className={
+                          category.status === "Active"
+                            ? "bg-blue-100 text-blue-700 hover:bg-blue-100"
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-100"
+                        }
+                      >
+                        {category.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => handleEdit(category)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => handleDelete(category)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <MoreHorizontal className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
 
@@ -259,7 +307,7 @@ export default function CategoriesPage() {
       <NewCategoryDialog
         open={isNewCategoryOpen}
         onOpenChange={setIsNewCategoryOpen}
-        onAdd={(newCategory) => setCategories([...categories, newCategory])}
+        onAdd={() => fetchCategories()}
       />
 
       {/* Edit Category Dialog */}
@@ -268,6 +316,11 @@ export default function CategoriesPage() {
         onOpenChange={setIsEditCategoryOpen}
         onUpdate={handleUpdateCategory}
         category={selectedCategory}
+        categoryId={
+          selectedCategory
+            ? apiCategories.find((c) => c.name === selectedCategory.name)?.id
+            : undefined
+        }
       />
 
       {/* Delete Category Dialog */}
