@@ -8,6 +8,7 @@ import SignInPage from "./pages/auth/sign-in";
 // Admin Pages
 import DashboardPage from "./pages/dashboard/Dashboard";
 import CustomerPage from "./pages/dashboard/Customer/Customer";
+import CustomerTierPage from "./pages/dashboard/Customer/CustomerTier";
 import CustomerDetailPage from "./pages/dashboard/Customer/CustomerDetail";
 import ProductListPage from "./pages/dashboard/Product/ProductList";
 import ProductDetailPage from "./pages/dashboard/Product/ProductDetail";
@@ -73,10 +74,8 @@ function App() {
         <Route element={<AdminLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/customer" element={<CustomerPage />} />
-          <Route
-            path="/customer/:customerName"
-            element={<CustomerDetailPage />}
-          />
+          <Route path="/customer/tiers" element={<CustomerTierPage />} />
+          <Route path="/customer/:id" element={<CustomerDetailPage />} />
 
           <Route path="/product" element={<ProductListPage />} />
           <Route path="/product/productlist" element={<ProductListPage />} />
