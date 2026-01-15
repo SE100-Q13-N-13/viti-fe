@@ -2,16 +2,57 @@ import axiosClient from "@/lib/axios-client";
 import type { ApiResponse } from "@/types/api";
 import type { UserInfo } from "@/types/user";
 
+export interface Address {
+  id: string;
+  userId: string;
+  province: string;
+  district: string;
+  commune: string;
+  detail: string;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AddAddressRequest {
+  province: string;
+  district: string;
+  commune: string;
+  detail: string;
+}
+
 export const userService = {
   getProfile: async () => {
-    return axiosClient.get<any, ApiResponse<UserInfo>>("/users/profile");
+    return axiosClient.get<unknown, ApiResponse<UserInfo>>("/users/profile");
   },
 
   updateProfile: async (formData: FormData) => {
-    return axiosClient.put<any, ApiResponse<UserInfo>>("/users/profile", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
+    return axiosClient.put<unknown, ApiResponse<UserInfo>>(
+      "/users/profile",
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+  },
+
+  // Address management
+  getAddresses: async () => {
+    return axiosClient.get<unknown, ApiResponse<Address[]>>("/users/addresses");
+  },
+
+  addAddress: async (data: AddAddressRequest) => {
+    return axiosClient.post<unknown, ApiResponse<Address>>(
+      "/users/addresses",
+      data
+    );
+  },
+
+  deleteAddress: async (addressId: string) => {
+    return axiosClient.delete<unknown, ApiResponse<void>>(
+      `/users/addresses/${addressId}`
+    );
   },
 };
