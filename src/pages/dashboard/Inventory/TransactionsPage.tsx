@@ -69,18 +69,19 @@ export default function TransactionsPage() {
             if (!item.productVariant || item.quantityReceived <= 0) {
               return;
             }
-            
+
             const receivedDate = po.actualDeliveryDate
               ? new Date(po.actualDeliveryDate)
               : new Date(po.updatedAt);
-            
-            const productName = item.productVariant.productName || 'Unknown Product';
-            const variantName = item.productVariant.variantName || '';
-            const sku = item.productVariant.sku || 'N/A';
-            const productDisplay = variantName 
+
+            const productName =
+              item.productVariant.productName || "Unknown Product";
+            const variantName = item.productVariant.variantName || "";
+            const sku = item.productVariant.sku || "N/A";
+            const productDisplay = variantName
               ? `${productName} - ${variantName} (${sku})`
               : `${productName} (${sku})`;
-              
+
             transformedData.push({
               id: `${po.id}-${item.id}`,
               time: receivedDate.toLocaleTimeString("en-US", {
@@ -97,7 +98,7 @@ export default function TransactionsPage() {
                 po.status === "RECEIVED"
                   ? "Purchase Order Received"
                   : "Purchase Order Completed",
-              note: `Supplier: ${po.supplier?.name || 'N/A'}`,
+              note: `Supplier: ${po.supplier?.name || "N/A"}`,
             });
           });
         }

@@ -118,7 +118,9 @@ export default function PurchaseOrdersPage() {
   const itemsPerPage = 8;
 
   // Transform backend response to frontend format
-  const transformPurchaseOrder = (po: PurchaseOrderResponse): PurchaseOrder => ({
+  const transformPurchaseOrder = (
+    po: PurchaseOrderResponse
+  ): PurchaseOrder => ({
     id: po.id,
     poNumber: po.poNumber,
     supplierId: po.supplier?.id || "",
@@ -133,9 +135,7 @@ export default function PurchaseOrdersPage() {
     actualDate: po.actualDeliveryDate
       ? new Date(po.actualDeliveryDate).toLocaleDateString("en-GB")
       : "",
-    totalAmount: po.totalAmount
-      ? `$${po.totalAmount.toLocaleString()}`
-      : "$0",
+    totalAmount: po.totalAmount ? `$${po.totalAmount.toLocaleString()}` : "$0",
     status: po.status,
   });
 
@@ -154,9 +154,13 @@ export default function PurchaseOrdersPage() {
       } else if (err.response?.status === 403) {
         setError("You don't have permission to view purchase orders.");
       } else if (err.response?.status === 400) {
-        setError("Backend data error. Some purchase order items may have invalid data.");
+        setError(
+          "Backend data error. Some purchase order items may have invalid data."
+        );
       } else {
-        setError(err.response?.data?.message || "Failed to fetch purchase orders");
+        setError(
+          err.response?.data?.message || "Failed to fetch purchase orders"
+        );
       }
     } finally {
       setLoading(false);
@@ -191,8 +195,7 @@ export default function PurchaseOrdersPage() {
       order.status.toLowerCase() === statusFilter.toLowerCase();
 
     const matchesSupplier =
-      supplierFilter === "all-suppliers" ||
-      order.supplierId === supplierFilter;
+      supplierFilter === "all-suppliers" || order.supplierId === supplierFilter;
 
     return matchesSearch && matchesStatus && matchesSupplier;
   });
@@ -397,7 +400,9 @@ export default function PurchaseOrdersPage() {
           onClick={fetchPurchaseOrders}
           disabled={loading}
         >
-          <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw
+            className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`}
+          />
           Refresh
         </Button>
         <Button
@@ -500,132 +505,137 @@ export default function PurchaseOrdersPage() {
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <RefreshCw className="w-8 h-8 animate-spin text-indigo-600" />
-              <span className="ml-2 text-gray-600">Loading purchase orders...</span>
+              <span className="ml-2 text-gray-600">
+                Loading purchase orders...
+              </span>
             </div>
           ) : (
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-gray-50">
-                <TableHead>PO Number</TableHead>
-                <TableHead>Supplier</TableHead>
-                <TableHead>Created Date</TableHead>
-                <TableHead>Expected Date</TableHead>
-                <TableHead>Actual Date</TableHead>
-                <TableHead>Total Amount</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-center">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {currentOrders.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-gray-500">
-                    No purchase orders found
-                  </TableCell>
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-gray-50">
+                  <TableHead>PO Number</TableHead>
+                  <TableHead>Supplier</TableHead>
+                  <TableHead>Created Date</TableHead>
+                  <TableHead>Expected Date</TableHead>
+                  <TableHead>Actual Date</TableHead>
+                  <TableHead>Total Amount</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-center">Actions</TableHead>
                 </TableRow>
-              ) : (
-              currentOrders.map((po) => (
-                <TableRow key={po.id}>
-                  <TableCell>
-                    <button
-                      onClick={() =>
-                        navigate(`/procurement/purchase-orders/${po.id}`)
-                      }
-                      className="font-medium text-indigo-900 hover:underline cursor-pointer"
+              </TableHeader>
+              <TableBody>
+                {currentOrders.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={8}
+                      className="text-center py-8 text-gray-500"
                     >
-                      {po.poNumber}
-                    </button>
-                  </TableCell>
-                  <TableCell>
-                    <div>
-                      <div className="font-medium text-gray-900">
-                        {po.supplier}
-                      </div>
-                      <div className="text-sm text-gray-500">
-                        {po.contactName}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-gray-700">
-                    {po.createdDate}
-                  </TableCell>
-                  <TableCell className="text-gray-700">
-                    {po.expectedDate}
-                  </TableCell>
-                  <TableCell className="text-gray-700">
-                    {po.actualDate}
-                  </TableCell>
-                  <TableCell className="font-medium text-gray-900">
-                    {po.totalAmount}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      className={
-                        po.status === "DRAFT"
-                          ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-100"
-                          : po.status === "RECEIVED"
-                          ? "bg-green-100 text-green-700 hover:bg-green-100"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-100"
-                      }
-                    >
-                      {po.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        title="Edit"
-                      >
-                        <Edit className="w-4 h-4" />
-                      </Button>
-                      {po.status === "DRAFT" && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
+                      No purchase orders found
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  currentOrders.map((po) => (
+                    <TableRow key={po.id}>
+                      <TableCell>
+                        <button
                           onClick={() =>
-                            handleDeleteClick({
-                              id: po.id,
-                              poNumber: po.poNumber,
-                            })
+                            navigate(`/procurement/purchase-orders/${po.id}`)
                           }
-                          title="Delete (DRAFT only)"
+                          className="font-medium text-indigo-900 hover:underline cursor-pointer"
                         >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      )}
-                      {po.status === "DRAFT" && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-green-600"
-                          onClick={() => handleReceiveGoods(po.id)}
-                          title="Receive Goods"
+                          {po.poNumber}
+                        </button>
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <div className="font-medium text-gray-900">
+                            {po.supplier}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {po.contactName}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-gray-700">
+                        {po.createdDate}
+                      </TableCell>
+                      <TableCell className="text-gray-700">
+                        {po.expectedDate}
+                      </TableCell>
+                      <TableCell className="text-gray-700">
+                        {po.actualDate}
+                      </TableCell>
+                      <TableCell className="font-medium text-gray-900">
+                        {po.totalAmount}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          className={
+                            po.status === "DRAFT"
+                              ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-100"
+                              : po.status === "RECEIVED"
+                              ? "bg-green-100 text-green-700 hover:bg-green-100"
+                              : "bg-gray-100 text-gray-700 hover:bg-gray-100"
+                          }
                         >
-                          <Check className="w-4 h-4" />
-                        </Button>
-                      )}
-                      {po.status === "RECEIVED" && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-blue-600"
-                          onClick={() => handleCloseOrder(po.id)}
-                          title="Close Order"
-                        >
-                          <X className="w-4 h-4" />
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-              )}
-            </TableBody>
-          </Table>
+                          {po.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center justify-center gap-2">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            title="Edit"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          {po.status === "DRAFT" && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() =>
+                                handleDeleteClick({
+                                  id: po.id,
+                                  poNumber: po.poNumber,
+                                })
+                              }
+                              title="Delete (DRAFT only)"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          )}
+                          {po.status === "DRAFT" && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-green-600"
+                              onClick={() => handleReceiveGoods(po.id)}
+                              title="Receive Goods"
+                            >
+                              <Check className="w-4 h-4" />
+                            </Button>
+                          )}
+                          {po.status === "RECEIVED" && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-blue-600"
+                              onClick={() => handleCloseOrder(po.id)}
+                              title="Close Order"
+                            >
+                              <X className="w-4 h-4" />
+                            </Button>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
           )}
 
           {/* Pagination */}

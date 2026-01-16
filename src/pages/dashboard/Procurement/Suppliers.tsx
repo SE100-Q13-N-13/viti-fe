@@ -285,12 +285,10 @@ export default function SuppliersPage() {
 
       {/* Action Buttons */}
       <div className="flex gap-3 mb-6 justify-end">
-        <Button
-          variant="outline"
-          onClick={fetchSuppliers}
-          disabled={loading}
-        >
-          <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+        <Button variant="outline" onClick={fetchSuppliers} disabled={loading}>
+          <RefreshCw
+            className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`}
+          />
           Refresh
         </Button>
         <Button
@@ -340,94 +338,103 @@ export default function SuppliersPage() {
               <span className="ml-2 text-gray-600">Loading suppliers...</span>
             </div>
           ) : (
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-gray-50">
-                <TableHead className="w-[200px]">Name</TableHead>
-                <TableHead className="w-[200px]">Contact Name</TableHead>
-                <TableHead className="w-[150px]">Phone</TableHead>
-                <TableHead className="w-[200px]">Email</TableHead>
-                <TableHead className="w-[120px]">Total POs</TableHead>
-                <TableHead className="w-[120px]">Status</TableHead>
-                <TableHead className="w-[120px] text-center">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {currentSuppliers.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-gray-500">
-                    No suppliers found
-                  </TableCell>
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-gray-50">
+                  <TableHead className="w-[200px]">Name</TableHead>
+                  <TableHead className="w-[200px]">Contact Name</TableHead>
+                  <TableHead className="w-[150px]">Phone</TableHead>
+                  <TableHead className="w-[200px]">Email</TableHead>
+                  <TableHead className="w-[120px]">Total POs</TableHead>
+                  <TableHead className="w-[120px]">Status</TableHead>
+                  <TableHead className="w-[120px] text-center">
+                    Actions
+                  </TableHead>
                 </TableRow>
-              ) : (
-              currentSuppliers.map((supplier) => (
-                <TableRow key={supplier.id}>
-                  <TableCell>
-                    <button
-                      onClick={() =>
-                        navigate(`/procurement/suppliers/${supplier.id}`)
-                      }
-                      className="font-medium text-indigo-900 hover:underline cursor-pointer"
+              </TableHeader>
+              <TableBody>
+                {currentSuppliers.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={7}
+                      className="text-center py-8 text-gray-500"
                     >
-                      {supplier.name}
-                    </button>
-                  </TableCell>
-                  <TableCell className="text-gray-700">
-                    {supplier.contactName}
-                  </TableCell>
-                  <TableCell className="text-gray-700">
-                    {supplier.phone}
-                  </TableCell>
-                  <TableCell className="text-gray-700">
-                    {supplier.email}
-                  </TableCell>
-                  <TableCell className="text-center text-gray-700">
-                    {supplier.totalPOs}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      className={
-                        supplier.status === "Active"
-                          ? "bg-blue-100 text-blue-700 hover:bg-blue-100"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-100"
-                      }
-                    >
-                      {supplier.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleEditClick(supplier)}
-                      >
-                        <Edit className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() =>
-                          handleDeleteClick({
-                            id: supplier.id,
-                            name: supplier.name,
-                          })
-                        }
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <MoreHorizontal className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-              )}
-            </TableBody>
-          </Table>
+                      No suppliers found
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  currentSuppliers.map((supplier) => (
+                    <TableRow key={supplier.id}>
+                      <TableCell>
+                        <button
+                          onClick={() =>
+                            navigate(`/procurement/suppliers/${supplier.id}`)
+                          }
+                          className="font-medium text-indigo-900 hover:underline cursor-pointer"
+                        >
+                          {supplier.name}
+                        </button>
+                      </TableCell>
+                      <TableCell className="text-gray-700">
+                        {supplier.contactName}
+                      </TableCell>
+                      <TableCell className="text-gray-700">
+                        {supplier.phone}
+                      </TableCell>
+                      <TableCell className="text-gray-700">
+                        {supplier.email}
+                      </TableCell>
+                      <TableCell className="text-center text-gray-700">
+                        {supplier.totalPOs}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          className={
+                            supplier.status === "Active"
+                              ? "bg-blue-100 text-blue-700 hover:bg-blue-100"
+                              : "bg-gray-100 text-gray-700 hover:bg-gray-100"
+                          }
+                        >
+                          {supplier.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center justify-center gap-2">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => handleEditClick(supplier)}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() =>
+                              handleDeleteClick({
+                                id: supplier.id,
+                                name: supplier.name,
+                              })
+                            }
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                          >
+                            <MoreHorizontal className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
           )}
 
           {/* Pagination */}
@@ -698,21 +705,30 @@ export default function SuppliersPage() {
                   placeholder="Province"
                   value={editSupplier.province}
                   onChange={(e) =>
-                    setEditSupplier({ ...editSupplier, province: e.target.value })
+                    setEditSupplier({
+                      ...editSupplier,
+                      province: e.target.value,
+                    })
                   }
                 />
                 <Input
                   placeholder="District"
                   value={editSupplier.district}
                   onChange={(e) =>
-                    setEditSupplier({ ...editSupplier, district: e.target.value })
+                    setEditSupplier({
+                      ...editSupplier,
+                      district: e.target.value,
+                    })
                   }
                 />
                 <Input
                   placeholder="Commune"
                   value={editSupplier.commune}
                   onChange={(e) =>
-                    setEditSupplier({ ...editSupplier, commune: e.target.value })
+                    setEditSupplier({
+                      ...editSupplier,
+                      commune: e.target.value,
+                    })
                   }
                 />
                 <Input
