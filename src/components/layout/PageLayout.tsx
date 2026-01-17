@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Bell, RefreshCw } from "lucide-react";
 import { CURRENT_USER } from "@/constants/user";
+import NotificationDropdown from "@/components/common/NotificationDropdown";
 
 interface PageHeaderProps {
   title: string;
@@ -11,12 +12,12 @@ interface PageHeaderProps {
   isLoading?: boolean;
 }
 
-export function PageHeader({ 
-  title, 
-  subtitle, 
+export function PageHeader({
+  title,
+  subtitle,
   children,
   onRefresh,
-  isLoading 
+  isLoading,
 }: PageHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
@@ -24,9 +25,7 @@ export function PageHeader({
         <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
           {title}
         </h1>
-        {subtitle && (
-          <p className="text-sm text-slate-500 mt-1">{subtitle}</p>
-        )}
+        {subtitle && <p className="text-sm text-slate-500 mt-1">{subtitle}</p>}
       </div>
       <div className="flex items-center gap-3">
         {children}
@@ -36,19 +35,18 @@ export function PageHeader({
             {CURRENT_USER.role} • {CURRENT_USER.name}
           </span>
         </div>
-        <Button variant="ghost" size="icon" className="relative hover:bg-slate-100 transition-colors">
-          <Bell className="w-5 h-5 text-slate-600" />
-          <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center font-bold">3</span>
-        </Button>
+        <NotificationDropdown />
         {onRefresh && (
-          <Button 
-            variant="outline" 
-            size="icon" 
+          <Button
+            variant="outline"
+            size="icon"
             onClick={onRefresh}
             disabled={isLoading}
             className="hover:bg-slate-100 transition-colors"
           >
-            <RefreshCw className={`w-4 h-4 text-slate-600 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw
+              className={`w-4 h-4 text-slate-600 ${isLoading ? "animate-spin" : ""}`}
+            />
           </Button>
         )}
       </div>
@@ -101,13 +99,15 @@ export function PageError({ message, onRetry }: PageErrorProps) {
           </div>
           <div>
             <p className="text-red-700 font-medium">{message}</p>
-            <p className="text-xs text-red-500 mt-0.5">Please try again or contact support</p>
+            <p className="text-xs text-red-500 mt-0.5">
+              Please try again or contact support
+            </p>
           </div>
         </div>
         {onRetry && (
-          <Button 
-            variant="outline" 
-            size="sm" 
+          <Button
+            variant="outline"
+            size="sm"
             onClick={onRetry}
             className="border-red-200 text-red-600 hover:bg-red-50"
           >
@@ -126,7 +126,12 @@ interface EmptyStateProps {
   action?: ReactNode;
 }
 
-export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({
+  icon,
+  title,
+  description,
+  action,
+}: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
       {icon && (

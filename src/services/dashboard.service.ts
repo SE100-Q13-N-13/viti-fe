@@ -72,7 +72,7 @@ export const dashboardService = {
   // Get warranty dashboard stats (includes revenue data)
   getWarrantyDashboard: async () => {
     return axiosClient.get<unknown, ApiResponse<WarrantyDashboardStats>>(
-      "/warranty-tickets/admin/dashboard"
+      "/warranty-tickets/admin/dashboard",
     );
   },
 
@@ -87,7 +87,7 @@ export const dashboardService = {
       "/orders",
       {
         params: { page: 0, size: 10, status: "PENDING" },
-      }
+      },
     );
   },
 
@@ -97,12 +97,14 @@ export const dashboardService = {
       "/orders",
       {
         params: { page: 0, size: 100 },
-      }
+      },
     );
   },
 
   // Get warranty tickets for dashboard
   getWarrantyTickets: async () => {
-    return axiosClient.get<unknown, ApiResponse<unknown[]>>("/warranty-tickets/admin");
+    return axiosClient.get<unknown, ApiResponse<unknown[]>>(
+      "/warranty-tickets/admin",
+    );
   },
 };

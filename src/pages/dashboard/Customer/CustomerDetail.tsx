@@ -14,12 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  ChevronRight,
-  Edit,
-  Trash2,
-  Loader2,
-} from "lucide-react";
+import { ChevronRight, Edit, Trash2, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import { customerService } from "@/services/customer.service";
@@ -35,7 +30,7 @@ export default function CustomerDetailPage() {
 
   useEffect(() => {
     if (!id) return;
-    
+
     const fetchCustomer = async () => {
       setIsLoading(true);
       try {
@@ -58,7 +53,11 @@ export default function CustomerDetailPage() {
   }, [id, navigate]);
 
   if (isLoading) {
-    return <div className="flex h-screen items-center justify-center"><Loader2 className="w-8 h-8 animate-spin" /></div>;
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin" />
+      </div>
+    );
   }
 
   if (!customer) return null;
@@ -113,18 +112,23 @@ export default function CustomerDetailPage() {
                 Loyalty Points
               </Label>
               <div className="flex items-center gap-2 mb-2">
-                 <span className="text-2xl font-bold text-indigo-900">
-                    {customer.loyaltyPoint?.pointsAvailable || 0}
-                 </span>
-                 <span className="text-xs text-gray-500">points available</span>
+                <span className="text-2xl font-bold text-indigo-900">
+                  {customer.loyaltyPoint?.pointsAvailable || 0}
+                </span>
+                <span className="text-xs text-gray-500">points available</span>
               </div>
-              
+
               <div className="text-xs text-gray-600 mb-1 flex justify-between">
-                 <span>Current Spending</span>
-                 <span className="font-semibold">{customer.totalPurchase?.toLocaleString()}₫</span>
+                <span>Current Spending</span>
+                <span className="font-semibold">
+                  {customer.totalPurchase?.toLocaleString()}₫
+                </span>
               </div>
               <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-indigo-900 rounded-full" style={{ width: '40%' }}></div>
+                <div
+                  className="h-full bg-indigo-900 rounded-full"
+                  style={{ width: "40%" }}
+                ></div>
               </div>
             </div>
 
@@ -134,9 +138,7 @@ export default function CustomerDetailPage() {
                 <Label className="text-sm font-medium text-gray-700 block mb-1">
                   Phone
                 </Label>
-                <div className="text-sm text-gray-900">
-                  {customer.phone}
-                </div>
+                <div className="text-sm text-gray-900">{customer.phone}</div>
               </div>
               <div>
                 <Label className="text-sm font-medium text-gray-700 block mb-1">
@@ -164,17 +166,23 @@ export default function CustomerDetailPage() {
         <div>
           <Tabs defaultValue="address" className="w-full">
             <TabsList className="mb-6">
-              <TabsTrigger value="order-history" className="cursor-pointer">Order History</TabsTrigger>
-              <TabsTrigger value="address" className="cursor-pointer">Address</TabsTrigger>
-              <TabsTrigger value="loyalty" className="cursor-pointer">Loyalty History</TabsTrigger>
+              <TabsTrigger value="order-history" className="cursor-pointer">
+                Order History
+              </TabsTrigger>
+              <TabsTrigger value="address" className="cursor-pointer">
+                Address
+              </TabsTrigger>
+              <TabsTrigger value="loyalty" className="cursor-pointer">
+                Loyalty History
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="order-history">
               <Card className="shadow-lg border-0 bg-white/80 backdrop-blur-sm">
                 <CardContent className="p-6">
-                   <div className="text-center py-10 text-gray-500">
-                      No orders found for this customer.
-                   </div>
+                  <div className="text-center py-10 text-gray-500">
+                    No orders found for this customer.
+                  </div>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -194,32 +202,43 @@ export default function CustomerDetailPage() {
                       </TableHeader>
                       <TableBody>
                         {customer.addresses && customer.addresses.length > 0 ? (
-                            customer.addresses.map((address, idx) => (
+                          customer.addresses.map((address, idx) => (
                             <TableRow key={idx}>
-                                <TableCell>
+                              <TableCell>
                                 <Checkbox checked={idx === 0} />
-                                </TableCell>
-                                <TableCell className="text-gray-700">
+                              </TableCell>
+                              <TableCell className="text-gray-700">
                                 {address.address}
-                                </TableCell>
-                                <TableCell>
+                              </TableCell>
+                              <TableCell>
                                 <div className="flex items-center justify-center gap-2">
-                                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8"
+                                  >
                                     <Edit className="w-4 h-4" />
-                                    </Button>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8"
+                                  >
                                     <Trash2 className="w-4 h-4" />
-                                    </Button>
+                                  </Button>
                                 </div>
-                                </TableCell>
+                              </TableCell>
                             </TableRow>
-                            ))
+                          ))
                         ) : (
-                            <TableRow>
-                                <TableCell colSpan={3} className="text-center py-4 text-gray-500">
-                                    No addresses saved
-                                </TableCell>
-                            </TableRow>
+                          <TableRow>
+                            <TableCell
+                              colSpan={3}
+                              className="text-center py-4 text-gray-500"
+                            >
+                              No addresses saved
+                            </TableCell>
+                          </TableRow>
                         )}
                       </TableBody>
                     </Table>
@@ -231,8 +250,13 @@ export default function CustomerDetailPage() {
             <TabsContent value="loyalty">
               <Card className="shadow-lg border-0 bg-white/80 backdrop-blur-sm">
                 <CardContent className="p-6">
-                  <p className="text-gray-600">Total Points Earned: {customer.loyaltyPoint?.totalPoints || 0}</p>
-                  <p className="text-gray-600">Total Points Used: {customer.loyaltyPoint?.pointsUsed || 0}</p>
+                  <p className="text-gray-600">
+                    Total Points Earned:{" "}
+                    {customer.loyaltyPoint?.totalPoints || 0}
+                  </p>
+                  <p className="text-gray-600">
+                    Total Points Used: {customer.loyaltyPoint?.pointsUsed || 0}
+                  </p>
                 </CardContent>
               </Card>
             </TabsContent>

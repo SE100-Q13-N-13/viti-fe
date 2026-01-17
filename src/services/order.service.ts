@@ -65,9 +65,12 @@ export interface CreateOrderRequest {
 export const orderService = {
   // Get all orders
   getAllOrders: async (page: number = 0, size: number = 100) => {
-    return axiosClient.get<any, ApiResponse<PageResponse<OrderResponse>>>("/orders", {
-      params: { page, size }
-    });
+    return axiosClient.get<any, ApiResponse<PageResponse<OrderResponse>>>(
+      "/orders",
+      {
+        params: { page, size },
+      },
+    );
   },
 
   // Get order by ID
@@ -84,21 +87,21 @@ export const orderService = {
   updateOrderStatus: async (
     id: string,
     status: "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED",
-    reason?: string
+    reason?: string,
   ) => {
     return axiosClient.put<any, ApiResponse<OrderResponse>>(
       `/orders/${id}/status`,
       null,
       {
         params: { status, reason },
-      }
+      },
     );
   },
 
   // Confirm order (shortcut)
   confirmOrder: async (id: string) => {
     return axiosClient.put<any, ApiResponse<OrderResponse>>(
-      `/orders/${id}/confirm`
+      `/orders/${id}/confirm`,
     );
   },
 
@@ -109,7 +112,7 @@ export const orderService = {
       null,
       {
         params: { reason },
-      }
+      },
     );
   },
 

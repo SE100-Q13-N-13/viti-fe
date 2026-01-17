@@ -18,17 +18,15 @@ import {
 } from "@/components/ui/pagination";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Search,
-  Plus,
-  Edit,
-  Trash2,
-  Settings,
-} from "lucide-react";
+import { Search, Plus, Edit, Trash2, Settings } from "lucide-react";
 import { useState } from "react";
 import { configurations as initialConfigs } from "@/data/mockData";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
-import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageLayout";
+import {
+  PageContainer,
+  PageHeader,
+  EmptyState,
+} from "@/components/layout/PageLayout";
 
 interface Configuration {
   id: number;
@@ -54,7 +52,7 @@ export default function ConfigurationsPage() {
     (config) =>
       config.key.toLowerCase().includes(searchTerm.toLowerCase()) ||
       config.value.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      config.description.toLowerCase().includes(searchTerm.toLowerCase())
+      config.description.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const handleDeleteClick = (config: { id: number; key: string }) => {
@@ -65,7 +63,7 @@ export default function ConfigurationsPage() {
   const handleDeleteConfirm = () => {
     if (configToDelete) {
       setConfigurations(
-        configurations.filter((c) => c.id !== configToDelete.id)
+        configurations.filter((c) => c.id !== configToDelete.id),
       );
       setIsDeleteDialogOpen(false);
       setConfigToDelete(null);
@@ -118,29 +116,61 @@ export default function ConfigurationsPage() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                  <TableHead className="font-semibold text-slate-600">Key</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Value</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Data Type</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Description</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Is Encrypted</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Created By</TableHead>
-                  <TableHead className="text-center font-semibold text-slate-600">Actions</TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Key
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Value
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Data Type
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Description
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Is Encrypted
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Created By
+                  </TableHead>
+                  <TableHead className="text-center font-semibold text-slate-600">
+                    Actions
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredConfigurations.map((config) => (
                   <TableRow key={config.id} className="hover:bg-slate-50/50">
-                    <TableCell className="font-medium text-slate-800">{config.key}</TableCell>
-                    <TableCell className="text-slate-600">{config.value}</TableCell>
-                    <TableCell className="text-slate-600">{config.dataType}</TableCell>
-                    <TableCell className="text-slate-600">{config.description}</TableCell>
-                    <TableCell>
-                      <Checkbox checked={config.isEncrypted} disabled className="border-slate-300" />
+                    <TableCell className="font-medium text-slate-800">
+                      {config.key}
                     </TableCell>
-                    <TableCell className="text-slate-600">{config.createdBy}</TableCell>
+                    <TableCell className="text-slate-600">
+                      {config.value}
+                    </TableCell>
+                    <TableCell className="text-slate-600">
+                      {config.dataType}
+                    </TableCell>
+                    <TableCell className="text-slate-600">
+                      {config.description}
+                    </TableCell>
+                    <TableCell>
+                      <Checkbox
+                        checked={config.isEncrypted}
+                        disabled
+                        className="border-slate-300"
+                      />
+                    </TableCell>
+                    <TableCell className="text-slate-600">
+                      {config.createdBy}
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-center gap-2">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-slate-100">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 hover:bg-slate-100"
+                        >
                           <Edit className="w-4 h-4 text-slate-600" />
                         </Button>
                         <Button

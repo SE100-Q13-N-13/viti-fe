@@ -51,7 +51,11 @@ import {
   type SupplierResponse,
   type SupplierRequest,
 } from "@/services/supplier.service";
-import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageLayout";
+import {
+  PageContainer,
+  PageHeader,
+  EmptyState,
+} from "@/components/layout/PageLayout";
 
 interface Supplier {
   id: string;
@@ -126,7 +130,7 @@ export default function SuppliersPage() {
       supplier.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       supplier.contactName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       supplier.phone.includes(searchTerm) ||
-      supplier.email.toLowerCase().includes(searchTerm.toLowerCase())
+      supplier.email.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   // Calculate pagination
@@ -267,8 +271,8 @@ export default function SuppliersPage() {
 
   return (
     <PageContainer>
-      <PageHeader 
-        title="Suppliers" 
+      <PageHeader
+        title="Suppliers"
         subtitle="Manage your supplier relationships"
         onRefresh={fetchSuppliers}
       />
@@ -282,7 +286,10 @@ export default function SuppliersPage() {
           <Plus className="w-4 h-4 mr-2" />
           New Supplier
         </Button>
-        <Button variant="outline" className="border-slate-200 hover:bg-slate-50">
+        <Button
+          variant="outline"
+          className="border-slate-200 hover:bg-slate-50"
+        >
           <Plus className="w-4 h-4 mr-2" />
           Import CSV
         </Button>
@@ -319,10 +326,12 @@ export default function SuppliersPage() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16">
               <Loader2 className="w-10 h-10 animate-spin text-primary" />
-              <span className="mt-3 text-slate-500 font-medium">Loading suppliers...</span>
+              <span className="mt-3 text-slate-500 font-medium">
+                Loading suppliers...
+              </span>
             </div>
           ) : filteredSuppliers.length === 0 ? (
-            <EmptyState 
+            <EmptyState
               icon={<Building2 className="w-8 h-8 text-slate-400" />}
               title="No suppliers found"
               description="Add your first supplier to get started"
@@ -332,100 +341,112 @@ export default function SuppliersPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                    <TableHead className="w-[200px] font-semibold text-slate-600">Name</TableHead>
-                    <TableHead className="w-[200px] font-semibold text-slate-600">Contact Name</TableHead>
-                    <TableHead className="w-[150px] font-semibold text-slate-600">Phone</TableHead>
-                    <TableHead className="w-[200px] font-semibold text-slate-600">Email</TableHead>
-                    <TableHead className="w-[120px] font-semibold text-slate-600">Total POs</TableHead>
-                    <TableHead className="w-[120px] font-semibold text-slate-600">Status</TableHead>
+                    <TableHead className="w-[200px] font-semibold text-slate-600">
+                      Name
+                    </TableHead>
+                    <TableHead className="w-[200px] font-semibold text-slate-600">
+                      Contact Name
+                    </TableHead>
+                    <TableHead className="w-[150px] font-semibold text-slate-600">
+                      Phone
+                    </TableHead>
+                    <TableHead className="w-[200px] font-semibold text-slate-600">
+                      Email
+                    </TableHead>
+                    <TableHead className="w-[120px] font-semibold text-slate-600">
+                      Total POs
+                    </TableHead>
+                    <TableHead className="w-[120px] font-semibold text-slate-600">
+                      Status
+                    </TableHead>
                     <TableHead className="w-[120px] text-center font-semibold text-slate-600">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {currentSuppliers.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={7}
-                      className="text-center py-8 text-gray-500"
-                    >
-                      No suppliers found
-                    </TableCell>
+                      Actions
+                    </TableHead>
                   </TableRow>
-                ) : (
-                  currentSuppliers.map((supplier) => (
-                    <TableRow key={supplier.id}>
-                      <TableCell>
-                        <button
-                          onClick={() =>
-                            navigate(`/procurement/suppliers/${supplier.id}`)
-                          }
-                          className="font-medium text-indigo-900 hover:underline cursor-pointer"
-                        >
-                          {supplier.name}
-                        </button>
-                      </TableCell>
-                      <TableCell className="text-gray-700">
-                        {supplier.contactName}
-                      </TableCell>
-                      <TableCell className="text-gray-700">
-                        {supplier.phone}
-                      </TableCell>
-                      <TableCell className="text-gray-700">
-                        {supplier.email}
-                      </TableCell>
-                      <TableCell className="text-center text-gray-700">
-                        {supplier.totalPOs}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          className={
-                            supplier.status === "Active"
-                              ? "bg-blue-100 text-blue-700 hover:bg-blue-100"
-                              : "bg-gray-100 text-gray-700 hover:bg-gray-100"
-                          }
-                        >
-                          {supplier.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center justify-center gap-2">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() => handleEditClick(supplier)}
-                          >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() =>
-                              handleDeleteClick({
-                                id: supplier.id,
-                                name: supplier.name,
-                              })
-                            }
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                          >
-                            <MoreHorizontal className="w-4 h-4" />
-                          </Button>
-                        </div>
+                </TableHeader>
+                <TableBody>
+                  {currentSuppliers.length === 0 ? (
+                    <TableRow>
+                      <TableCell
+                        colSpan={7}
+                        className="text-center py-8 text-gray-500"
+                      >
+                        No suppliers found
                       </TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
+                  ) : (
+                    currentSuppliers.map((supplier) => (
+                      <TableRow key={supplier.id}>
+                        <TableCell>
+                          <button
+                            onClick={() =>
+                              navigate(`/procurement/suppliers/${supplier.id}`)
+                            }
+                            className="font-medium text-indigo-900 hover:underline cursor-pointer"
+                          >
+                            {supplier.name}
+                          </button>
+                        </TableCell>
+                        <TableCell className="text-gray-700">
+                          {supplier.contactName}
+                        </TableCell>
+                        <TableCell className="text-gray-700">
+                          {supplier.phone}
+                        </TableCell>
+                        <TableCell className="text-gray-700">
+                          {supplier.email}
+                        </TableCell>
+                        <TableCell className="text-center text-gray-700">
+                          {supplier.totalPOs}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            className={
+                              supplier.status === "Active"
+                                ? "bg-blue-100 text-blue-700 hover:bg-blue-100"
+                                : "bg-gray-100 text-gray-700 hover:bg-gray-100"
+                            }
+                          >
+                            {supplier.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center justify-center gap-2">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => handleEditClick(supplier)}
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() =>
+                                handleDeleteClick({
+                                  id: supplier.id,
+                                  name: supplier.name,
+                                })
+                              }
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                            >
+                              <MoreHorizontal className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
             </div>
           )}
 
@@ -456,7 +477,7 @@ export default function SuppliersPage() {
                         {page}
                       </PaginationLink>
                     </PaginationItem>
-                  )
+                  ),
                 )}
                 <PaginationItem>
                   <PaginationNext

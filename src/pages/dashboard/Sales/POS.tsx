@@ -106,7 +106,7 @@ export default function POSPage() {
       const response = await inventoryService.getAllInventory();
       const transformedData = response.data
         .filter(
-          (inv) => inv.quantityAvailable > 0 && inv.productVariant !== null
+          (inv) => inv.quantityAvailable > 0 && inv.productVariant !== null,
         )
         .map(transformInventory);
       setProducts(transformedData);
@@ -126,7 +126,7 @@ export default function POSPage() {
   // Add product to cart
   const handleAddToCart = (product: Product) => {
     const existingItem = orderItems.find(
-      (item) => item.productVariantId === product.variantId
+      (item) => item.productVariantId === product.variantId,
     );
 
     if (existingItem) {
@@ -136,8 +136,8 @@ export default function POSPage() {
           orderItems.map((item) =>
             item.productVariantId === product.variantId
               ? { ...item, quantity: item.quantity + 1 }
-              : item
-          )
+              : item,
+          ),
         );
       } else {
         alert("Not enough stock available");
@@ -171,7 +171,7 @@ export default function POSPage() {
           return { ...item, quantity: newQuantity };
         }
         return item;
-      })
+      }),
     );
   };
 
@@ -186,7 +186,7 @@ export default function POSPage() {
   // Calculate totals
   const subtotal = orderItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
-    0
+    0,
   );
   const discount = 0; // Calculate from promotions
   const total = subtotal - discount;
@@ -225,7 +225,7 @@ export default function POSPage() {
       const response = await orderService.createOrder(orderData);
 
       alert(
-        `Order created successfully! Order Number: ${response.data.orderNumber}`
+        `Order created successfully! Order Number: ${response.data.orderNumber}`,
       );
 
       // Reset form
@@ -313,7 +313,9 @@ export default function POSPage() {
                     Result (
                     {
                       products.filter((p) =>
-                        p.name.toLowerCase().includes(searchQuery.toLowerCase())
+                        p.name
+                          .toLowerCase()
+                          .includes(searchQuery.toLowerCase()),
                       ).length
                     }{" "}
                     Found)
@@ -321,7 +323,9 @@ export default function POSPage() {
                   <div className="grid grid-cols-3 gap-4">
                     {products
                       .filter((p) =>
-                        p.name.toLowerCase().includes(searchQuery.toLowerCase())
+                        p.name
+                          .toLowerCase()
+                          .includes(searchQuery.toLowerCase()),
                       )
                       .map((product) => (
                         <Card

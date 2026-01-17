@@ -9,19 +9,16 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Plus,
-  Download,
-  Edit,
-  Trash2,
-  Shield,
-  Loader2,
-} from "lucide-react";
+import { Plus, Download, Edit, Trash2, Shield, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { adminService, type Role } from "@/services/admin.service";
 import { toast } from "sonner";
-import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageLayout";
+import {
+  PageContainer,
+  PageHeader,
+  EmptyState,
+} from "@/components/layout/PageLayout";
 
 interface Permission {
   id: string;
@@ -169,12 +166,12 @@ export default function RolesPermissionsPage() {
 
   const handlePermissionToggle = (
     moduleIndex: number,
-    permissionId: string
+    permissionId: string,
   ) => {
     if (!selectedRole) return;
     const updatedModules = [...permissionModules];
     const permission = updatedModules[moduleIndex].permissions.find(
-      (p) => p.id === permissionId
+      (p) => p.id === permissionId,
     );
     if (permission) {
       permission.checked = !permission.checked;
@@ -228,7 +225,9 @@ export default function RolesPermissionsPage() {
         {/* Role List */}
         <Card className="shadow-lg border-0 bg-white/80 backdrop-blur-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-3 border-b border-slate-100">
-            <CardTitle className="text-base font-semibold text-slate-800">Role List</CardTitle>
+            <CardTitle className="text-base font-semibold text-slate-800">
+              Role List
+            </CardTitle>
             <Button className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white h-8">
               <Plus className="mr-1 w-4 h-4" />
               New Role
@@ -238,8 +237,12 @@ export default function RolesPermissionsPage() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                  <TableHead className="font-semibold text-slate-600">Description</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Actions</TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Description
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Actions
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -248,7 +251,9 @@ export default function RolesPermissionsPage() {
                     <TableCell colSpan={3} className="text-center py-10">
                       <div className="flex flex-col items-center">
                         <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                        <span className="mt-2 text-gray-500">Loading roles...</span>
+                        <span className="mt-2 text-gray-500">
+                          Loading roles...
+                        </span>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -271,7 +276,9 @@ export default function RolesPermissionsPage() {
                       }`}
                       onClick={() => setSelectedRole(role.id)}
                     >
-                      <TableCell className="font-medium text-slate-800">{role.name}</TableCell>
+                      <TableCell className="font-medium text-slate-800">
+                        {role.name}
+                      </TableCell>
                       <TableCell className="text-gray-600">
                         {role.description || "No description"}
                       </TableCell>
@@ -311,7 +318,9 @@ export default function RolesPermissionsPage() {
         {/* Permissions */}
         <Card className="shadow-lg border-0 bg-white/80 backdrop-blur-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-3 border-b border-slate-100">
-            <CardTitle className="text-base font-semibold text-slate-800">Permissions</CardTitle>
+            <CardTitle className="text-base font-semibold text-slate-800">
+              Permissions
+            </CardTitle>
             <Button className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white h-8">
               <Plus className="mr-1 w-4 h-4" />
               New Permission
@@ -320,18 +329,29 @@ export default function RolesPermissionsPage() {
           <CardContent className="p-6 space-y-6">
             {permissionModules.map((module, moduleIndex) => (
               <div key={module.name} className="bg-slate-50/50 rounded-lg p-4">
-                <h3 className="font-semibold mb-3 text-slate-800">{module.name}</h3>
+                <h3 className="font-semibold mb-3 text-slate-800">
+                  {module.name}
+                </h3>
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent border-slate-200">
-                      <TableHead className="w-[80px] font-semibold text-slate-600">Enable</TableHead>
-                      <TableHead className="font-semibold text-slate-600">Permission</TableHead>
-                      <TableHead className="font-semibold text-slate-600">Description</TableHead>
+                      <TableHead className="w-[80px] font-semibold text-slate-600">
+                        Enable
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Permission
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Description
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {module.permissions.map((permission) => (
-                      <TableRow key={permission.id} className="hover:bg-white/50">
+                      <TableRow
+                        key={permission.id}
+                        className="hover:bg-white/50"
+                      >
                         <TableCell>
                           <Checkbox
                             checked={permission.checked}

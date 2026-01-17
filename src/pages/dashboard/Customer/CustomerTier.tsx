@@ -1,9 +1,22 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,7 +42,10 @@ export default function CustomerTierPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTier, setEditingTier] = useState<CustomerTier | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [tierToDelete, setTierToDelete] = useState<{id: string, name: string} | null>(null);
+  const [tierToDelete, setTierToDelete] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -67,7 +83,7 @@ export default function CustomerTierPage() {
 
   const handlePageChange = (page: number) => {
     if (page >= 1 && page <= totalPages) {
-        setCurrentPage(page);
+      setCurrentPage(page);
     }
   };
 
@@ -89,33 +105,33 @@ export default function CustomerTierPage() {
   };
 
   const handleSubmit = async () => {
-    if(!formData.name) return toast.warning("Name is required");
+    if (!formData.name) return toast.warning("Name is required");
 
     setIsSubmitting(true);
     try {
-        const payload = {
-            ...formData,
-            discountRate: formData.discountRate / 100
-        };
+      const payload = {
+        ...formData,
+        discountRate: formData.discountRate / 100,
+      };
 
-        let res;
-        if (editingTier) {
-            res = await customerTierService.updateTier(editingTier.id, payload);
-        } else {
-            res = await customerTierService.createTier(payload);
-        }
+      let res;
+      if (editingTier) {
+        res = await customerTierService.updateTier(editingTier.id, payload);
+      } else {
+        res = await customerTierService.createTier(payload);
+      }
 
-        if (res.statusCode === 200 || res.statusCode === 201) {
-            toast.success(editingTier ? "Tier updated" : "Tier created");
-            setIsModalOpen(false);
-            fetchTiers();
-        } else {
-            toast.error(res.message);
-        }
+      if (res.statusCode === 200 || res.statusCode === 201) {
+        toast.success(editingTier ? "Tier updated" : "Tier created");
+        setIsModalOpen(false);
+        fetchTiers();
+      } else {
+        toast.error(res.message);
+      }
     } catch (error: any) {
-        toast.error(error.response?.data?.message || "Operation failed");
+      toast.error(error.response?.data?.message || "Operation failed");
     } finally {
-        setIsSubmitting(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -127,34 +143,36 @@ export default function CustomerTierPage() {
   const handleDeleteConfirm = async () => {
     if (!tierToDelete) return;
     try {
-        await customerTierService.deleteTier(tierToDelete.id);
-        toast.success("Tier deleted");
-        fetchTiers();
+      await customerTierService.deleteTier(tierToDelete.id);
+      toast.success("Tier deleted");
+      fetchTiers();
     } catch (error) {
-        toast.error("Failed to delete tier");
+      toast.error("Failed to delete tier");
     }
     setIsDeleteOpen(false);
   };
 
   const handleToggleStatus = async (tier: CustomerTier) => {
     try {
-        await customerTierService.toggleStatus(tier.id);
-        toast.success(`Tier ${tier.status === 'ACTIVE' ? 'deactivated' : 'activated'}`);
-        fetchTiers();
+      await customerTierService.toggleStatus(tier.id);
+      toast.success(
+        `Tier ${tier.status === "ACTIVE" ? "deactivated" : "activated"}`,
+      );
+      fetchTiers();
     } catch (error) {
-        toast.error("Failed to update status");
+      toast.error("Failed to update status");
     }
   };
 
   const handleRecalculate = async () => {
-      const toastId = toast.loading("Recalculating customer tiers...");
-      try {
-          await customerTierService.recalculateAll();
-          toast.success("Recalculation completed", { id: toastId });
-          fetchTiers();
-      } catch (error) {
-          toast.error("Failed to recalculate", { id: toastId });
-      }
+    const toastId = toast.loading("Recalculating customer tiers...");
+    try {
+      await customerTierService.recalculateAll();
+      toast.success("Recalculation completed", { id: toastId });
+      fetchTiers();
+    } catch (error) {
+      toast.error("Failed to recalculate", { id: toastId });
+    }
   };
 
   return (
@@ -166,12 +184,15 @@ export default function CustomerTierPage() {
 
       <div className="flex items-center justify-end gap-2 mb-6">
         <Button variant="outline" onClick={handleRecalculate}>
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Recalculate All
+          <RefreshCw className="w-4 h-4 mr-2" />
+          Recalculate All
         </Button>
-        <Button className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-md" onClick={handleCreateClick}>
-            <Plus className="w-4 h-4 mr-2" />
-            New Tier
+        <Button
+          className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-md"
+          onClick={handleCreateClick}
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          New Tier
         </Button>
       </div>
 
@@ -179,86 +200,115 @@ export default function CustomerTierPage() {
         <CardContent className="p-4">
           <div className="rounded-md border border-slate-200 mb-4">
             <Table>
-                <TableHeader>
+              <TableHeader>
                 <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                    <TableHead>Tier Name</TableHead>
-                    <TableHead>Min Points</TableHead>
-                    <TableHead>Discount</TableHead>
-                    <TableHead>Customers</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-center">Actions</TableHead>
+                  <TableHead>Tier Name</TableHead>
+                  <TableHead>Min Points</TableHead>
+                  <TableHead>Discount</TableHead>
+                  <TableHead>Customers</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-center">Actions</TableHead>
                 </TableRow>
-                </TableHeader>
-                <TableBody>
+              </TableHeader>
+              <TableBody>
                 {isLoading ? (
-                    <TableRow><TableCell colSpan={6} className="text-center py-10"><Loader2 className="animate-spin inline" /></TableCell></TableRow>
-                ) : currentTiers.map((tier) => (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center py-10">
+                      <Loader2 className="animate-spin inline" />
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  currentTiers.map((tier) => (
                     <TableRow key={tier.id}>
-                    <TableCell className="font-medium">{tier.name}</TableCell>
-                    <TableCell>{tier.minPoint.toLocaleString()}</TableCell>
-                    <TableCell>{(tier.discountRate * 100).toFixed(0)}%</TableCell>
-                    <TableCell>{tier.customerCount || 0}</TableCell>
-                    <TableCell>
-                        <Badge 
-                            variant={tier.status === 'ACTIVE' ? 'default' : 'secondary'}
-                            className={`cursor-pointer ${tier.status === 'ACTIVE' ? 'bg-green-600' : 'bg-gray-400'}`}
-                            onClick={() => handleToggleStatus(tier)}
+                      <TableCell className="font-medium">{tier.name}</TableCell>
+                      <TableCell>{tier.minPoint.toLocaleString()}</TableCell>
+                      <TableCell>
+                        {(tier.discountRate * 100).toFixed(0)}%
+                      </TableCell>
+                      <TableCell>{tier.customerCount || 0}</TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            tier.status === "ACTIVE" ? "default" : "secondary"
+                          }
+                          className={`cursor-pointer ${tier.status === "ACTIVE" ? "bg-green-600" : "bg-gray-400"}`}
+                          onClick={() => handleToggleStatus(tier)}
                         >
-                            {tier.status}
+                          {tier.status}
                         </Badge>
-                    </TableCell>
-                    <TableCell>
+                      </TableCell>
+                      <TableCell>
                         <div className="flex items-center justify-center gap-2">
-                        <Button variant="ghost" size="icon" className="hover:text-indigo-600 cursor-pointer" onClick={() => handleEditClick(tier)}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="hover:text-indigo-600 cursor-pointer"
+                            onClick={() => handleEditClick(tier)}
+                          >
                             <Edit className="w-4 h-4 text-gray-500" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="hover:text-red-600 cursor-pointer" onClick={() => handleDeleteClick(tier)}>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="hover:text-red-600 cursor-pointer"
+                            onClick={() => handleDeleteClick(tier)}
+                          >
                             <Trash2 className="w-4 h-4 text-red-500" />
-                        </Button>
+                          </Button>
                         </div>
-                    </TableCell>
+                      </TableCell>
                     </TableRow>
-                ))}
-                </TableBody>
+                  ))
+                )}
+              </TableBody>
             </Table>
           </div>
 
           {/* Pagination Controls */}
           <div className="items-center justify-between">
-             <div className="text-sm text-gray-500">
-                Page {currentPage} of {totalPages || 1}
-             </div>
-             <Pagination>
-                <PaginationContent>
-                    <PaginationItem>
-                        <PaginationPrevious 
-                            onClick={() => handlePageChange(currentPage - 1)}
-                            className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"} 
-                        />
-                    </PaginationItem>
-                    
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                        <PaginationItem key={page}>
-                            <PaginationLink 
-                                onClick={() => handlePageChange(page)}
-                                isActive={currentPage === page}
-                                className="cursor-pointer"
-                            >
-                                {page}
-                            </PaginationLink>
-                        </PaginationItem>
-                    ))}
+            <div className="text-sm text-gray-500">
+              Page {currentPage} of {totalPages || 1}
+            </div>
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    className={
+                      currentPage === 1
+                        ? "pointer-events-none opacity-50"
+                        : "cursor-pointer"
+                    }
+                  />
+                </PaginationItem>
 
-                    <PaginationItem>
-                        <PaginationNext 
-                            onClick={() => handlePageChange(currentPage + 1)}
-                            className={currentPage === totalPages || totalPages === 0 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                        />
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                  (page) => (
+                    <PaginationItem key={page}>
+                      <PaginationLink
+                        onClick={() => handlePageChange(page)}
+                        isActive={currentPage === page}
+                        className="cursor-pointer"
+                      >
+                        {page}
+                      </PaginationLink>
                     </PaginationItem>
-                </PaginationContent>
-             </Pagination>
+                  ),
+                )}
+
+                <PaginationItem>
+                  <PaginationNext
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    className={
+                      currentPage === totalPages || totalPages === 0
+                        ? "pointer-events-none opacity-50"
+                        : "cursor-pointer"
+                    }
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
           </div>
-
         </CardContent>
       </Card>
 
@@ -266,40 +316,80 @@ export default function CustomerTierPage() {
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-[500px] bg-white">
           <DialogHeader>
-            <DialogTitle>{editingTier ? "Edit Tier" : "Create New Tier"}</DialogTitle>
+            <DialogTitle>
+              {editingTier ? "Edit Tier" : "Create New Tier"}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-2 gap-4">
-                <div>
-                    <Label>Tier Name *</Label>
-                    <Input value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
-                </div>
-                <div>
-                    <Label>Min Points *</Label>
-                    <Input type="number" value={formData.minPoint} onChange={e => setFormData({...formData, minPoint: parseInt(e.target.value) || 0})} />
-                </div>
+              <div>
+                <Label>Tier Name *</Label>
+                <Input
+                  value={formData.name}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <Label>Min Points *</Label>
+                <Input
+                  type="number"
+                  value={formData.minPoint}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      minPoint: parseInt(e.target.value) || 0,
+                    })
+                  }
+                />
+              </div>
             </div>
             <div>
-                <Label>Discount Rate (%) *</Label>
-                <Input type="number" value={formData.discountRate} onChange={e => setFormData({...formData, discountRate: parseFloat(e.target.value) || 0})} />
-                <p className="text-xs text-gray-500 mt-1">Enter percentage (e.g., 10 for 10%)</p>
+              <Label>Discount Rate (%) *</Label>
+              <Input
+                type="number"
+                value={formData.discountRate}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    discountRate: parseFloat(e.target.value) || 0,
+                  })
+                }
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Enter percentage (e.g., 10 for 10%)
+              </p>
             </div>
             <div>
-                <Label>Description</Label>
-                <Textarea value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+              <Label>Description</Label>
+              <Textarea
+                value={formData.description}
+                onChange={(e) =>
+                  setFormData({ ...formData, description: e.target.value })
+                }
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-            <Button onClick={handleSubmit} disabled={isSubmitting} className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-md">
-                {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Save
+            <Button variant="outline" onClick={() => setIsModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSubmit}
+              disabled={isSubmitting}
+              className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-md"
+            >
+              {isSubmitting && (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              )}
+              Save
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <DeleteConfirmDialog 
+      <DeleteConfirmDialog
         open={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
         itemName={tierToDelete?.name || ""}

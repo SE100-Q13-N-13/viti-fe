@@ -1,18 +1,41 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Search, Plus, Edit, Trash2, Loader2, Package } from "lucide-react";
 import { toast } from "sonner";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { partService } from "@/services/part.service";
 import type { PartComponent } from "@/types/part.types";
-import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageLayout";
+import {
+  PageContainer,
+  PageHeader,
+  EmptyState,
+} from "@/components/layout/PageLayout";
 
 const MOCK_SUPPLIERS = [
   { id: "39696383-79b9-4899-b9d9-2f8f0ca92884", name: "ABC Company" },
@@ -42,9 +65,10 @@ export default function PartsAndComponentsPage() {
   const fetchParts = async () => {
     setIsLoading(true);
     try {
-      const res = filterType === 'low-stock'
-        ? await partService.getLowStockParts()
-        : await partService.getAllParts();
+      const res =
+        filterType === "low-stock"
+          ? await partService.getLowStockParts()
+          : await partService.getAllParts();
 
       if (res.statusCode === 200 && res.data) {
         setParts(res.data);
@@ -62,7 +86,14 @@ export default function PartsAndComponentsPage() {
 
   const handleOpenCreate = () => {
     setEditingPart(null);
-    setFormData({ name: "", partType: "", supplierId: "", unit: "Cái", unitPrice: 0, minStock: 5 });
+    setFormData({
+      name: "",
+      partType: "",
+      supplierId: "",
+      unit: "Cái",
+      unitPrice: 0,
+      minStock: 5,
+    });
     setIsDialogOpen(true);
   };
 
@@ -115,9 +146,10 @@ export default function PartsAndComponentsPage() {
     setIsDeleteOpen(false);
   };
 
-  const filteredParts = parts.filter(p =>
-    p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.partType.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredParts = parts.filter(
+    (p) =>
+      p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      p.partType.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   return (
@@ -127,9 +159,12 @@ export default function PartsAndComponentsPage() {
         subtitle="Manage spare parts and components inventory"
         onRefresh={fetchParts}
       />
-      
+
       <div className="flex justify-end mb-6">
-        <Button className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-lg" onClick={handleOpenCreate}>
+        <Button
+          className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-lg"
+          onClick={handleOpenCreate}
+        >
           <Plus className="w-4 h-4 mr-2" /> Add Part
         </Button>
       </div>
@@ -148,18 +183,26 @@ export default function PartsAndComponentsPage() {
             </div>
             <div className="flex gap-2 shrink-0">
               <Button
-                variant={filterType === 'all' ? 'default' : 'outline'}
+                variant={filterType === "all" ? "default" : "outline"}
                 size="sm"
-                onClick={() => setFilterType('all')}
-                className={filterType === 'all' ? "bg-gradient-to-r from-indigo-600 to-indigo-700 text-white" : "border-slate-200 hover:bg-slate-50"}
+                onClick={() => setFilterType("all")}
+                className={
+                  filterType === "all"
+                    ? "bg-gradient-to-r from-indigo-600 to-indigo-700 text-white"
+                    : "border-slate-200 hover:bg-slate-50"
+                }
               >
                 All Parts
               </Button>
               <Button
-                variant={filterType === 'low-stock' ? 'default' : 'outline'}
+                variant={filterType === "low-stock" ? "default" : "outline"}
                 size="sm"
-                onClick={() => setFilterType('low-stock')}
-                className={filterType === 'low-stock' ? "bg-gradient-to-r from-red-500 to-red-600 text-white" : "text-red-600 border-red-200 hover:bg-red-50"}
+                onClick={() => setFilterType("low-stock")}
+                className={
+                  filterType === "low-stock"
+                    ? "bg-gradient-to-r from-red-500 to-red-600 text-white"
+                    : "text-red-600 border-red-200 hover:bg-red-50"
+                }
               >
                 Low Stock Alert
               </Button>
@@ -182,12 +225,24 @@ export default function PartsAndComponentsPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                    <TableHead className="font-semibold text-slate-600">Part Name</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Type</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Supplier</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Price (Sell)</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Stock</TableHead>
-                    <TableHead className="text-center font-semibold text-slate-600">Actions</TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Part Name
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Type
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Supplier
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Price (Sell)
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Stock
+                    </TableHead>
+                    <TableHead className="text-center font-semibold text-slate-600">
+                      Actions
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -195,21 +250,46 @@ export default function PartsAndComponentsPage() {
                     const isLowStock = part.currentStock <= part.minStock;
                     return (
                       <TableRow key={part.id} className="hover:bg-slate-50/50">
-                        <TableCell className="font-medium text-slate-800">{part.name}</TableCell>
-                        <TableCell><Badge variant="outline" className="border-slate-200">{part.partType}</Badge></TableCell>
-                        <TableCell className="text-slate-600">{part.supplier?.name || "N/A"}</TableCell>
-                        <TableCell className="text-slate-600">{part.sellingPrice?.toLocaleString()}₫</TableCell>
+                        <TableCell className="font-medium text-slate-800">
+                          {part.name}
+                        </TableCell>
                         <TableCell>
-                          <span className={`font-bold ${isLowStock ? "text-red-600" : "text-emerald-600"}`}>
+                          <Badge variant="outline" className="border-slate-200">
+                            {part.partType}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-slate-600">
+                          {part.supplier?.name || "N/A"}
+                        </TableCell>
+                        <TableCell className="text-slate-600">
+                          {part.sellingPrice?.toLocaleString()}₫
+                        </TableCell>
+                        <TableCell>
+                          <span
+                            className={`font-bold ${isLowStock ? "text-red-600" : "text-emerald-600"}`}
+                          >
                             {part.currentStock} {part.unit}
                           </span>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center justify-center gap-1">
-                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-slate-100" onClick={() => handleOpenEdit(part)}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 hover:bg-slate-100"
+                              onClick={() => handleOpenEdit(part)}
+                            >
                               <Edit className="w-4 h-4 text-slate-600" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-red-50" onClick={() => { setPartToDelete(part); setIsDeleteOpen(true); }}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 hover:bg-red-50"
+                              onClick={() => {
+                                setPartToDelete(part);
+                                setIsDeleteOpen(true);
+                              }}
+                            >
                               <Trash2 className="w-4 h-4 text-red-500" />
                             </Button>
                           </div>
@@ -227,43 +307,88 @@ export default function PartsAndComponentsPage() {
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-[600px] bg-white">
           <DialogHeader>
-            <DialogTitle>{editingPart ? "Edit Part" : "Add New Part"}</DialogTitle>
+            <DialogTitle>
+              {editingPart ? "Edit Part" : "Add New Part"}
+            </DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Part Name *</Label>
-                <Input value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} />
+                <Input
+                  value={formData.name}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
+                />
               </div>
               <div className="space-y-2">
                 <Label>Part Type</Label>
-                <Input value={formData.partType} onChange={e => setFormData({ ...formData, partType: e.target.value })} placeholder="e.g. KEYBOARD" />
+                <Input
+                  value={formData.partType}
+                  onChange={(e) =>
+                    setFormData({ ...formData, partType: e.target.value })
+                  }
+                  placeholder="e.g. KEYBOARD"
+                />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Unit</Label>
-                <Input value={formData.unit} onChange={e => setFormData({ ...formData, unit: e.target.value })} />
+                <Input
+                  value={formData.unit}
+                  onChange={(e) =>
+                    setFormData({ ...formData, unit: e.target.value })
+                  }
+                />
               </div>
               <div className="space-y-2">
                 <Label>Selling Price *</Label>
-                <Input type="number" value={formData.unitPrice} onChange={e => setFormData({ ...formData, unitPrice: Number(e.target.value) })} />
+                <Input
+                  type="number"
+                  value={formData.unitPrice}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      unitPrice: Number(e.target.value),
+                    })
+                  }
+                />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Min Stock Level</Label>
-                <Input type="number" value={formData.minStock} onChange={e => setFormData({ ...formData, minStock: Number(e.target.value) })} />
+                <Input
+                  type="number"
+                  value={formData.minStock}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      minStock: Number(e.target.value),
+                    })
+                  }
+                />
               </div>
               <div className="space-y-2">
                 <Label>Supplier *</Label>
-                <Select value={formData.supplierId} onValueChange={val => setFormData({ ...formData, supplierId: val })}>
-                  <SelectTrigger><SelectValue placeholder="Select Supplier" /></SelectTrigger>
+                <Select
+                  value={formData.supplierId}
+                  onValueChange={(val) =>
+                    setFormData({ ...formData, supplierId: val })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select Supplier" />
+                  </SelectTrigger>
                   <SelectContent>
-                    {MOCK_SUPPLIERS.map(s => (
-                      <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                    {MOCK_SUPPLIERS.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.name}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -271,9 +396,18 @@ export default function PartsAndComponentsPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSubmit} disabled={isSubmitting} className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white">
-              {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Save
+            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSubmit}
+              disabled={isSubmitting}
+              className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white"
+            >
+              {isSubmitting && (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              )}{" "}
+              Save
             </Button>
           </DialogFooter>
         </DialogContent>

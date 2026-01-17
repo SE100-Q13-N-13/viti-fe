@@ -33,8 +33,20 @@ import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { categoryService } from "@/services/category.service";
 import type { Category, CreateCategoryRequest } from "@/types/category.types";
 import { toast } from "sonner";
-import { Plus, Search, Edit, Trash2, Eye, FolderTree, Loader2 } from "lucide-react";
-import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageLayout";
+import {
+  Plus,
+  Search,
+  Edit,
+  Trash2,
+  Eye,
+  FolderTree,
+  Loader2,
+} from "lucide-react";
+import {
+  PageContainer,
+  PageHeader,
+  EmptyState,
+} from "@/components/layout/PageLayout";
 
 export default function CategoryPage() {
   const navigate = useNavigate();
@@ -44,7 +56,7 @@ export default function CategoryPage() {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
-    null
+    null,
   );
   const [formData, setFormData] = useState<CreateCategoryRequest>({
     name: "",
@@ -126,15 +138,15 @@ export default function CategoryPage() {
   };
 
   const filteredCategories = categories.filter((cat) =>
-    cat.name.toLowerCase().includes(searchTerm.toLowerCase())
+    cat.name.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const rootCategories = categories.filter((cat) => !cat.parentId);
 
   return (
     <PageContainer>
-      <PageHeader 
-        title="Category Management" 
+      <PageHeader
+        title="Category Management"
         subtitle="Organize your product categories"
         onRefresh={fetchCategories}
       />
@@ -151,7 +163,9 @@ export default function CategoryPage() {
       <Card className="shadow-lg border-0 bg-white/80 backdrop-blur-sm">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-slate-800">All Categories</h3>
+            <h3 className="text-lg font-semibold text-slate-800">
+              All Categories
+            </h3>
             <div className="relative w-64">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
               <Input
@@ -162,14 +176,16 @@ export default function CategoryPage() {
               />
             </div>
           </div>
-          
+
           {loading && categories.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16">
               <Loader2 className="w-10 h-10 animate-spin text-primary" />
-              <span className="mt-3 text-slate-500 font-medium">Loading categories...</span>
+              <span className="mt-3 text-slate-500 font-medium">
+                Loading categories...
+              </span>
             </div>
           ) : filteredCategories.length === 0 ? (
-            <EmptyState 
+            <EmptyState
               icon={<FolderTree className="w-8 h-8 text-slate-400" />}
               title="No categories found"
               description="Start by adding your first category"
@@ -179,17 +195,32 @@ export default function CategoryPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                    <TableHead className="font-semibold text-slate-600">Image</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Name</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Description</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Parent</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Specs</TableHead>
-                    <TableHead className="text-right font-semibold text-slate-600">Actions</TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Image
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Name
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Description
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Parent
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Specs
+                    </TableHead>
+                    <TableHead className="text-right font-semibold text-slate-600">
+                      Actions
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredCategories.map((category) => (
-                    <TableRow key={category.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors">
+                    <TableRow
+                      key={category.id}
+                      className="border-slate-50 hover:bg-slate-50/50 transition-colors"
+                    >
                       <TableCell>
                         {category.imageUrl ? (
                           <img
@@ -213,7 +244,9 @@ export default function CategoryPage() {
                       </TableCell>
                       <TableCell>
                         {category.parentName ? (
-                          <Badge variant="outline" className="bg-slate-50">{category.parentName}</Badge>
+                          <Badge variant="outline" className="bg-slate-50">
+                            {category.parentName}
+                          </Badge>
                         ) : (
                           <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-0">
                             Root
@@ -221,7 +254,10 @@ export default function CategoryPage() {
                         )}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">
+                        <Badge
+                          variant="outline"
+                          className="bg-purple-50 text-purple-700 border-purple-200"
+                        >
                           {category.specs?.length || 0} specs
                         </Badge>
                       </TableCell>
