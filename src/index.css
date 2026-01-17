@@ -7,7 +7,6 @@
 
   *:not(button *):not(button) {
     font-family: "Inter", sans-serif;
-    color: #1e1b4b;
   }
 }
 
@@ -17,5 +16,4 @@
 
 body {
   font-family: "Inter", sans-serif;
-  color: #1e1b4b;
 }
