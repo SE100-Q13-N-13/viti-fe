@@ -14,7 +14,7 @@ import { WarrantyStatus } from "@/enums/warranty.enum";
 import CreateTicketDialog from "./components/CreateTicketDialog";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 
-const getStatusBadge = (status: WarrantyStatus) => {
+export const getStatusBadge = (status: WarrantyStatus) => {
   switch (status) {
     case WarrantyStatus.RECEIVED: return <Badge variant="outline" className="text-purple-600 border-purple-600 bg-purple-50">Received</Badge>;
     case WarrantyStatus.PENDING: return <Badge variant="outline" className="text-yellow-600 border-yellow-600 bg-yellow-50">Pending</Badge>;
@@ -117,12 +117,12 @@ export default function WarrantyTicketsPage() {
                     <TableCell>{getStatusBadge(ticket.status)}</TableCell>
                     <TableCell>{ticket.technicianName || "Unassigned"}</TableCell>
                     <TableCell>
-                      <div className="flex items-center justify-center gap-2">
+                      <div className="flex items-center justify-center">
                         <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); /* Edit logic */ }}>
-                          <Edit className="w-4 h-4 text-gray-500" />
+                          <Edit className="w-4 h-4 text-blue-600!" />
                         </Button>
                         <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); setTicketToDelete(ticket); setIsDeleteOpen(true); }}>
-                          <Trash2 className="w-4 h-4 text-red-500" />
+                          <Trash2 className="w-4 h-4 text-red-600!" />
                         </Button>
                       </div>
                     </TableCell>

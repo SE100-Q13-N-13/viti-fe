@@ -7,16 +7,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, ArrowLeft, Play, CheckCircle, RotateCcw, XCircle, User } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
-
 import { warrantyService } from "@/services/warranty.service";
 import type { WarrantyTicketDetail } from "@/types/warranty.types";
 import { WarrantyStatus } from "@/enums/warranty.enum";
-
-// Import Dialogs
 import AddServiceDialog from "./components/AddServiceDialog";
 import AddPartDialog from "./components/AddPartDialog";
-
-// Import Tabs đã chia nhỏ
 import OverviewTab from "./components/tabs/OverviewTab";
 import ServicesTab from "./components/tabs/ServicesTab";
 import PartsTab from "./components/tabs/PartsTab";
@@ -28,8 +23,6 @@ export default function WarrantyTicketDetailPage() {
   const navigate = useNavigate();
   const [ticket, setTicket] = useState<WarrantyTicketDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-
-  // Dialog States
   const [isAddServiceOpen, setIsAddServiceOpen] = useState(false);
   const [isAddPartOpen, setIsAddPartOpen] = useState(false);
 
@@ -93,7 +86,6 @@ export default function WarrantyTicketDetailPage() {
 
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
-      {/* Header & Actions */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <div className="flex items-center gap-4">
           <Button className="cursor-pointer" variant="outline" size="icon" onClick={() => navigate("/warranty/tickets")}>
@@ -113,7 +105,6 @@ export default function WarrantyTicketDetailPage() {
           </div>
         </div>
 
-        {/* Workflow Buttons */}
         <div className="flex gap-2">
           {ticket.status === WarrantyStatus.PENDING && (
             <Button className="bg-black hover:bg-gray-800 text-white shadow-sm" onClick={() => handleAction('start')}>
@@ -139,19 +130,19 @@ export default function WarrantyTicketDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Info */}
         <div className="space-y-6">
           <Card className="shadow-sm border-gray-200">
             <CardHeader><CardTitle className="text-base font-semibold">Customer & Product</CardTitle></CardHeader>
             <CardContent className="space-y-5">
               <div>
                 <span className="text-xs text-gray-500 uppercase font-bold tracking-wide">Customer</span>
-                <p className="font-medium text-gray-900 mt-1">{ticket.customerName}</p>
-                <p className="text-sm text-gray-600">{ticket.customerPhone}</p>
+                <p className="font-medium text-gray-900 mt-1">{ticket.customer?.name}</p>
+                <p className="text-sm text-gray-600">{ticket.customer?.phone}</p>
+                <p className="text-sm text-gray-600">{ticket.customer?.email}</p>
               </div>
               <div>
                 <span className="text-xs text-gray-500 uppercase font-bold tracking-wide">Product</span>
-                <p className="font-medium text-sm line-clamp-2 mt-1 text-gray-900">{ticket.productName}</p>
+                <p className="font-medium text-sm line-clamp-2 mt-1 text-gray-900">{ticket.product.productName}</p>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="text-xs font-mono bg-gray-100 px-2 py-1 rounded text-gray-700 border border-gray-200">
                     SN: {ticket.serialNumber}
@@ -174,7 +165,7 @@ export default function WarrantyTicketDetailPage() {
                     <User className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="font-medium text-gray-900">{ticket.technicianName || "Unassigned"}</p>
+                    <p className="font-medium text-gray-900">{ticket.technician?.name || "Unassigned"}</p>
                     <p className="text-xs text-gray-500">Responsible</p>
                   </div>
                 </div>
@@ -184,7 +175,6 @@ export default function WarrantyTicketDetailPage() {
           </Card>
         </div>
 
-        {/* Right Column: Tabs */}
         <div className="lg:col-span-2 space-y-6">
           <Tabs defaultValue="overview" className="w-full">
             <TabsList className="mb-4 bg-gray-100 p-1">
@@ -199,15 +189,15 @@ export default function WarrantyTicketDetailPage() {
             </TabsContent>
 
             <TabsContent value="services">
-              <ServicesTab 
-                services={ticket.services} 
+              <ServicesTab
+                services={ticket.services}
                 onAddClick={() => setIsAddServiceOpen(true)}
                 onRemoveClick={handleRemoveService}
               />
             </TabsContent>
 
             <TabsContent value="parts">
-              <PartsTab 
+              <PartsTab
                 parts={ticket.parts}
                 onAddClick={() => setIsAddPartOpen(true)}
                 onRemoveClick={handleRemovePart}
@@ -219,17 +209,16 @@ export default function WarrantyTicketDetailPage() {
             </TabsContent>
           </Tabs>
 
-          {/* Summary Footer */}
           <div className="flex justify-end">
             <Card className="w-full md:w-1/2 bg-white text-black shadow-lg border-gray-200">
               <CardContent className="p-6">
                 <div className="flex justify-between mb-2 text-sm text-gray-400">
                   <span>Service Total</span>
-                  <span>{ticket.services?.reduce((acc: number, s: WarrantyServiceItem) => acc + s.cost, 0).toLocaleString()}₫</span>
+                  <span>{ticket.services?.reduce((acc: number, s: WarrantyServiceItem) => acc + s.totalCost, 0).toLocaleString()}₫</span>
                 </div>
                 <div className="flex justify-between mb-4 text-sm text-gray-400">
                   <span>Parts Total</span>
-                  <span>{ticket.parts?.reduce((acc: number, p: WarrantyPartItem) => acc + (p.cost * p.quantity), 0).toLocaleString()}₫</span>
+                  <span>{ticket.parts?.reduce((acc: number, p: WarrantyPartItem) => acc + (p.totalCost * p.quantity), 0).toLocaleString()}₫</span>
                 </div>
                 <div className="flex justify-between border-t border-gray-800 pt-4 text-xl font-bold">
                   <span>Grand Total</span>
