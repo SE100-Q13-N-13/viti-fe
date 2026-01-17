@@ -159,3 +159,23 @@ export interface WarrantyPartRequestItem {
   unitPrice: number;
   notes?: string;
 }
+
+export interface WarrantyDashboardStats {
+  totalTickets: number;
+  receivedCount: number;
+  processingCount: number;
+  waitingForPartsCount: number;
+  completedCount: number;
+  returnedCount: number;
+  cancelledCount: number;
+  overdueCount: number;
+  totalRevenue: number;
+  totalServiceRevenue: number;
+  totalPartRevenue: number;
+  ticketsThisMonth: number;
+  ticketsLastMonth: number;
+  avgRepairDays: number;
+  ticketsByTechnician: Record<string, number>;
+  ticketsByStatus: Record<string, number>;
+  lowStockPartsCount: number;
+}
