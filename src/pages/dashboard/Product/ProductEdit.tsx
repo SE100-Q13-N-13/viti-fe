@@ -104,7 +104,7 @@ export default function ProductEditPage() {
             : undefined,
           commonSpecs: formData.commonSpecs || undefined,
         },
-        imageFile || undefined
+        imageFile || undefined,
       );
 
       if (response.data) {

@@ -46,7 +46,9 @@ export default function InventoryOverviewPage() {
           <CardContent className="p-6">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-emerald-100 text-sm mb-1">Total Stock Value</p>
+                <p className="text-emerald-100 text-sm mb-1">
+                  Total Stock Value
+                </p>
                 <p className="text-3xl font-bold">$ 5,200</p>
               </div>
               <div className="p-3 bg-white/20 rounded-lg">
@@ -60,7 +62,9 @@ export default function InventoryOverviewPage() {
           <CardContent className="p-6">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-amber-100 text-sm mb-1">Low Stock Products</p>
+                <p className="text-amber-100 text-sm mb-1">
+                  Low Stock Products
+                </p>
                 <p className="text-3xl font-bold">2</p>
               </div>
               <div className="p-3 bg-white/20 rounded-lg">
@@ -74,7 +78,9 @@ export default function InventoryOverviewPage() {
           <CardContent className="p-6">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-rose-100 text-sm mb-1">Low Stock Components</p>
+                <p className="text-rose-100 text-sm mb-1">
+                  Low Stock Components
+                </p>
                 <p className="text-3xl font-bold">2</p>
               </div>
               <div className="p-3 bg-white/20 rounded-lg">
@@ -186,10 +192,18 @@ export default function InventoryOverviewPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                    <TableHead className="font-semibold text-slate-600">Product Variant</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Suppliers</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Inventory</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Min Threshold</TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Product Variant
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Suppliers
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Inventory
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Min Threshold
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -198,9 +212,15 @@ export default function InventoryOverviewPage() {
                       <TableCell className="font-medium text-slate-800 text-sm">
                         {product.variant}
                       </TableCell>
-                      <TableCell className="text-slate-600">{product.supplier}</TableCell>
-                      <TableCell className="text-amber-600 font-semibold">{product.inventory}</TableCell>
-                      <TableCell className="text-slate-600">{product.threshold}</TableCell>
+                      <TableCell className="text-slate-600">
+                        {product.supplier}
+                      </TableCell>
+                      <TableCell className="text-amber-600 font-semibold">
+                        {product.inventory}
+                      </TableCell>
+                      <TableCell className="text-slate-600">
+                        {product.threshold}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -238,21 +258,38 @@ export default function InventoryOverviewPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                    <TableHead className="font-semibold text-slate-600">Component</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Suppliers</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Inventory</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Min Threshold</TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Component
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Suppliers
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Inventory
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Min Threshold
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {lowStockComponents.map((component) => (
-                    <TableRow key={component.id} className="hover:bg-slate-50/50">
+                    <TableRow
+                      key={component.id}
+                      className="hover:bg-slate-50/50"
+                    >
                       <TableCell className="font-medium text-slate-800">
                         {component.component}
                       </TableCell>
-                      <TableCell className="text-slate-600">{component.supplier}</TableCell>
-                      <TableCell className="text-amber-600 font-semibold">{component.inventory}</TableCell>
-                      <TableCell className="text-slate-600">{component.threshold}</TableCell>
+                      <TableCell className="text-slate-600">
+                        {component.supplier}
+                      </TableCell>
+                      <TableCell className="text-amber-600 font-semibold">
+                        {component.inventory}
+                      </TableCell>
+                      <TableCell className="text-slate-600">
+                        {component.threshold}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

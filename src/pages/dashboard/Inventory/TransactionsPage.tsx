@@ -30,7 +30,11 @@ import {
   purchaseOrderService,
   type PurchaseOrderResponse,
 } from "@/services/purchase-order.service";
-import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageLayout";
+import {
+  PageContainer,
+  PageHeader,
+  EmptyState,
+} from "@/components/layout/PageLayout";
 
 interface Transaction {
   id: string;
@@ -107,10 +111,10 @@ export default function TransactionsPage() {
       // Sort by date descending (newest first)
       transformedData.sort((a, b) => {
         const dateA = new Date(
-          a.date.split("/").reverse().join("-") + " " + a.time
+          a.date.split("/").reverse().join("-") + " " + a.time,
         );
         const dateB = new Date(
-          b.date.split("/").reverse().join("-") + " " + b.time
+          b.date.split("/").reverse().join("-") + " " + b.time,
         );
         return dateB.getTime() - dateA.getTime();
       });
@@ -126,27 +130,27 @@ export default function TransactionsPage() {
           setError("Authentication required. Please sign in.");
         } else if (status === 403) {
           setError(
-            "You don't have permission to view purchase orders. ADMIN or EMPLOYEE role required."
+            "You don't have permission to view purchase orders. ADMIN or EMPLOYEE role required.",
           );
         } else if (status === 400) {
           // Backend has data integrity issue - show specific error
           setError(
-            "Backend data error: Some purchase order items have missing product variants. Please fix the database data."
+            "Backend data error: Some purchase order items have missing product variants. Please fix the database data.",
           );
         } else if (status === 500) {
           setError(
-            "Server error: The backend encountered an issue processing purchase orders. Check server logs."
+            "Server error: The backend encountered an issue processing purchase orders. Check server logs.",
           );
         } else {
           setError(
             `Server error (${status}): ${
               err.response.data?.message || "Failed to fetch transactions"
-            }`
+            }`,
           );
         }
       } else if (err.request) {
         setError(
-          "Cannot connect to server. Please check if the backend is running."
+          "Cannot connect to server. Please check if the backend is running.",
         );
       } else {
         setError(err.message || "Failed to fetch stock transactions");
@@ -216,7 +220,11 @@ export default function TransactionsPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-end gap-3 mb-6">
-        <Button variant="outline" size="icon" className="shrink-0 bg-white border-slate-200 hover:bg-slate-50">
+        <Button
+          variant="outline"
+          size="icon"
+          className="shrink-0 bg-white border-slate-200 hover:bg-slate-50"
+        >
           <Filter className="w-4 h-4" />
         </Button>
 
@@ -308,73 +316,90 @@ export default function TransactionsPage() {
               title="No transactions found"
               description="Stock transactions will appear here when orders are received"
             />
-          ) : !loading && !error && (
-            <div className="overflow-hidden rounded-lg">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                    <TableHead className="font-semibold text-slate-600">Time</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Transaction Type</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Product/Component</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Quantity</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Reference</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Reasons</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Note</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredTransactions.map((transaction) => (
-                    <TableRow
-                      key={transaction.id}
-                      className="hover:bg-slate-50/50 border-b last:border-b-0"
-                    >
-                      <TableCell className="py-4">
-                        <div>
-                          <div className="font-medium text-slate-800">
-                            {transaction.time}
-                          </div>
-                          <div className="text-sm text-slate-500">
-                            {transaction.date}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell className="py-4">
-                        <Badge
-                          variant="outline"
-                          className={`${getBadgeColor(transaction.type)} font-normal`}
-                        >
-                          {transaction.type.replace(/_/g, " ")}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="font-medium text-slate-800 py-4">
-                        {transaction.product}
-                      </TableCell>
-                      <TableCell className="py-4">
-                        <span
-                          className={`font-semibold ${
-                            transaction.quantity > 0
-                              ? "text-emerald-600"
-                              : "text-red-600"
-                          }`}
-                        >
-                          {transaction.quantity > 0 ? "+ " : ""}
-                          {transaction.quantity}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-slate-600 py-4">
-                        {transaction.reference}
-                      </TableCell>
-                      <TableCell className="text-slate-600 py-4">
-                        {transaction.reasons || "-"}
-                      </TableCell>
-                      <TableCell className="text-slate-600 py-4">
-                        {transaction.note || "-"}
-                      </TableCell>
+          ) : (
+            !loading &&
+            !error && (
+              <div className="overflow-hidden rounded-lg">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
+                      <TableHead className="font-semibold text-slate-600">
+                        Time
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Transaction Type
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Product/Component
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Quantity
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Reference
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Reasons
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Note
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredTransactions.map((transaction) => (
+                      <TableRow
+                        key={transaction.id}
+                        className="hover:bg-slate-50/50 border-b last:border-b-0"
+                      >
+                        <TableCell className="py-4">
+                          <div>
+                            <div className="font-medium text-slate-800">
+                              {transaction.time}
+                            </div>
+                            <div className="text-sm text-slate-500">
+                              {transaction.date}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="py-4">
+                          <Badge
+                            variant="outline"
+                            className={`${getBadgeColor(transaction.type)} font-normal`}
+                          >
+                            {transaction.type.replace(/_/g, " ")}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="font-medium text-slate-800 py-4">
+                          {transaction.product}
+                        </TableCell>
+                        <TableCell className="py-4">
+                          <span
+                            className={`font-semibold ${
+                              transaction.quantity > 0
+                                ? "text-emerald-600"
+                                : "text-red-600"
+                            }`}
+                          >
+                            {transaction.quantity > 0 ? "+ " : ""}
+                            {transaction.quantity}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-slate-600 py-4">
+                          {transaction.reference}
+                        </TableCell>
+                        <TableCell className="text-slate-600 py-4">
+                          {transaction.reasons || "-"}
+                        </TableCell>
+                        <TableCell className="text-slate-600 py-4">
+                          {transaction.note || "-"}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )
           )}
 
           {/* Pagination */}

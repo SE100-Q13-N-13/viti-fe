@@ -63,7 +63,7 @@ export default function ProductDetailPage() {
         title="Product Detail"
         subtitle="View and manage product information"
       />
-      
+
       <div className="mb-6">
         <Breadcrumb>
           <BreadcrumbList>

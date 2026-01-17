@@ -23,7 +23,9 @@ export default function UserPage() {
             </div>
             <div>
               <CardTitle className="text-slate-800">User Directory</CardTitle>
-              <CardDescription className="text-slate-500">Manage your users here</CardDescription>
+              <CardDescription className="text-slate-500">
+                Manage your users here
+              </CardDescription>
             </div>
           </div>
         </CardHeader>

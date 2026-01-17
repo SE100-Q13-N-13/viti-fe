@@ -33,7 +33,11 @@ import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { productService } from "@/services/product.service";
 import type { Product } from "@/types/product.types";
 import { toast } from "sonner";
-import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageLayout";
+import {
+  PageContainer,
+  PageHeader,
+  EmptyState,
+} from "@/components/layout/PageLayout";
 
 export default function ProductListPage() {
   const navigate = useNavigate();
@@ -121,9 +125,13 @@ export default function ProductListPage() {
 
   return (
     <PageContainer>
-      <PageHeader 
-        title="Product List" 
-        subtitle={categoryFilter ? `Filtered by: ${categoryFilter}` : "Manage your products"}
+      <PageHeader
+        title="Product List"
+        subtitle={
+          categoryFilter
+            ? `Filtered by: ${categoryFilter}`
+            : "Manage your products"
+        }
         onRefresh={fetchProducts}
       />
 
@@ -136,7 +144,10 @@ export default function ProductListPage() {
           <Plus className="w-4 h-4 mr-2" />
           New Product
         </Button>
-        <Button variant="outline" className="border-slate-200 hover:bg-slate-50">
+        <Button
+          variant="outline"
+          className="border-slate-200 hover:bg-slate-50"
+        >
           <Plus className="w-4 h-4 mr-2" />
           Import CSV
         </Button>
@@ -152,13 +163,19 @@ export default function ProductListPage() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16">
               <Loader2 className="w-10 h-10 animate-spin text-primary" />
-              <span className="mt-3 text-slate-500 font-medium">Loading products...</span>
+              <span className="mt-3 text-slate-500 font-medium">
+                Loading products...
+              </span>
             </div>
           ) : products.length === 0 ? (
-            <EmptyState 
+            <EmptyState
               icon={<Package className="w-8 h-8 text-slate-400" />}
               title="No products found"
-              description={categoryFilter ? "Try clearing the category filter" : "Start by adding your first product"}
+              description={
+                categoryFilter
+                  ? "Try clearing the category filter"
+                  : "Start by adding your first product"
+              }
             />
           ) : (
             <>
@@ -166,13 +183,27 @@ export default function ProductListPage() {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                      <TableHead className="font-semibold text-slate-600">Image</TableHead>
-                      <TableHead className="font-semibold text-slate-600">Name</TableHead>
-                      <TableHead className="font-semibold text-slate-600">Category</TableHead>
-                      <TableHead className="font-semibold text-slate-600">Supplier</TableHead>
-                      <TableHead className="font-semibold text-slate-600">Variants</TableHead>
-                      <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                      <TableHead className="font-semibold text-slate-600">Actions</TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Image
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Name
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Category
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Supplier
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Variants
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Status
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-600">
+                        Actions
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -180,7 +211,9 @@ export default function ProductListPage() {
                       <TableRow
                         key={product.id}
                         className="cursor-pointer border-slate-50 hover:bg-slate-50/50 transition-colors"
-                        onClick={() => navigate(`/product/detail/${product.id}`)}
+                        onClick={() =>
+                          navigate(`/product/detail/${product.id}`)
+                        }
                       >
                         <TableCell>
                           <div className="w-12 h-12 bg-gradient-to-br from-slate-100 to-slate-50 rounded-lg flex items-center justify-center overflow-hidden shadow-sm">
@@ -197,7 +230,9 @@ export default function ProductListPage() {
                         </TableCell>
                         <TableCell>
                           <div>
-                            <div className="font-medium text-slate-800">{product.name}</div>
+                            <div className="font-medium text-slate-800">
+                              {product.name}
+                            </div>
                             <div className="text-sm text-slate-500">
                               {product.warrantyPeriod
                                 ? `${product.warrantyPeriod} months warranty`
@@ -216,7 +251,9 @@ export default function ProductListPage() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <span className="text-slate-600">{product.variants?.length || 0} variant(s)</span>
+                          <span className="text-slate-600">
+                            {product.variants?.length || 0} variant(s)
+                          </span>
                         </TableCell>
                         <TableCell>
                           <Badge
@@ -268,7 +305,12 @@ export default function ProductListPage() {
               {/* Pagination */}
               <div className="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
                 <p className="text-sm text-slate-500">
-                  Showing <span className="font-medium">{startIndex + 1}-{Math.min(endIndex, products.length)}</span> of <span className="font-medium">{products.length}</span> products
+                  Showing{" "}
+                  <span className="font-medium">
+                    {startIndex + 1}-{Math.min(endIndex, products.length)}
+                  </span>{" "}
+                  of <span className="font-medium">{products.length}</span>{" "}
+                  products
                 </p>
                 <Pagination>
                   <PaginationContent>
@@ -290,18 +332,18 @@ export default function ProductListPage() {
                           <PaginationLink
                             onClick={() => setCurrentPage(page)}
                             isActive={currentPage === page}
-                            className={`cursor-pointer ${currentPage === page ? 'bg-primary text-white hover:bg-primary/90' : ''}`}
+                            className={`cursor-pointer ${currentPage === page ? "bg-primary text-white hover:bg-primary/90" : ""}`}
                           >
                             {page}
                           </PaginationLink>
                         </PaginationItem>
-                      )
+                      ),
                     )}
                     <PaginationItem>
                       <PaginationNext
                         onClick={() =>
                           setCurrentPage((prev) =>
-                            Math.min(totalPages, prev + 1)
+                            Math.min(totalPages, prev + 1),
                           )
                         }
                         className={`hover:bg-slate-100 ${

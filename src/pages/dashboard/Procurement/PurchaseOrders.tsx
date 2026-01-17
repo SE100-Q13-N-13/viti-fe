@@ -55,7 +55,11 @@ import { useNavigate } from "react-router";
 import OrderItemsTable from "./OrderItemsTable";
 import { format } from "date-fns";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
-import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageLayout";
+import {
+  PageContainer,
+  PageHeader,
+  EmptyState,
+} from "@/components/layout/PageLayout";
 import {
   purchaseOrderService,
   type PurchaseOrderResponse,
@@ -119,7 +123,7 @@ export default function PurchaseOrdersPage() {
 
   // Transform backend response to frontend format
   const transformPurchaseOrder = (
-    po: PurchaseOrderResponse
+    po: PurchaseOrderResponse,
   ): PurchaseOrder => ({
     id: po.id,
     poNumber: po.poNumber,
@@ -155,11 +159,11 @@ export default function PurchaseOrdersPage() {
         setError("You don't have permission to view purchase orders.");
       } else if (err.response?.status === 400) {
         setError(
-          "Backend data error. Some purchase order items may have invalid data."
+          "Backend data error. Some purchase order items may have invalid data.",
         );
       } else {
         setError(
-          err.response?.data?.message || "Failed to fetch purchase orders"
+          err.response?.data?.message || "Failed to fetch purchase orders",
         );
       }
     } finally {
@@ -249,12 +253,12 @@ export default function PurchaseOrdersPage() {
   const handleItemChange = (
     id: number,
     field: keyof OrderItem,
-    value: unknown
+    value: unknown,
   ) => {
     setOrderItems(
       orderItems.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item
-      )
+        item.id === id ? { ...item, [field]: value } : item,
+      ),
     );
   };
 
@@ -336,7 +340,7 @@ export default function PurchaseOrdersPage() {
         console.error("Error deleting purchase order:", err);
         alert(
           err.response?.data?.message ||
-            "Failed to delete purchase order. Only DRAFT orders can be deleted."
+            "Failed to delete purchase order. Only DRAFT orders can be deleted.",
         );
       }
     }
@@ -416,13 +420,20 @@ export default function PurchaseOrdersPage() {
               />
             </div>
 
-            <Button variant="outline" size="icon" className="shrink-0 border-slate-200 hover:bg-slate-50">
+            <Button
+              variant="outline"
+              size="icon"
+              className="shrink-0 border-slate-200 hover:bg-slate-50"
+            >
               <Filter className="w-4 h-4" />
             </Button>
 
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="shrink-0 h-9 border-slate-200 hover:bg-slate-50">
+                <Button
+                  variant="outline"
+                  className="shrink-0 h-9 border-slate-200 hover:bg-slate-50"
+                >
                   <Calendar className="w-4 h-4 mr-2" />
                   {dateRange.from ? (
                     dateRange.to ? (
@@ -485,7 +496,9 @@ export default function PurchaseOrdersPage() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16">
               <Loader2 className="w-10 h-10 animate-spin text-primary" />
-              <span className="mt-3 text-gray-600">Loading purchase orders...</span>
+              <span className="mt-3 text-gray-600">
+                Loading purchase orders...
+              </span>
             </div>
           ) : currentOrders.length === 0 ? (
             <EmptyState
@@ -497,117 +510,132 @@ export default function PurchaseOrdersPage() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                  <TableHead className="font-semibold text-slate-600">PO Number</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Supplier</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Created Date</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Expected Date</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Actual Date</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Total Amount</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                  <TableHead className="text-center font-semibold text-slate-600">Actions</TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    PO Number
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Supplier
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Created Date
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Expected Date
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Actual Date
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Total Amount
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Status
+                  </TableHead>
+                  <TableHead className="text-center font-semibold text-slate-600">
+                    Actions
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {currentOrders.map((po) => (
-                    <TableRow key={po.id}>
-                      <TableCell>
-                        <button
-                          onClick={() =>
-                            navigate(`/procurement/purchase-orders/${po.id}`)
-                          }
-                          className="font-medium text-indigo-900 hover:underline cursor-pointer"
-                        >
-                          {po.poNumber}
-                        </button>
-                      </TableCell>
-                      <TableCell>
-                        <div>
-                          <div className="font-medium text-gray-900">
-                            {po.supplier}
-                          </div>
-                          <div className="text-sm text-gray-500">
-                            {po.contactName}
-                          </div>
+                  <TableRow key={po.id}>
+                    <TableCell>
+                      <button
+                        onClick={() =>
+                          navigate(`/procurement/purchase-orders/${po.id}`)
+                        }
+                        className="font-medium text-indigo-900 hover:underline cursor-pointer"
+                      >
+                        {po.poNumber}
+                      </button>
+                    </TableCell>
+                    <TableCell>
+                      <div>
+                        <div className="font-medium text-gray-900">
+                          {po.supplier}
                         </div>
-                      </TableCell>
-                      <TableCell className="text-gray-700">
-                        {po.createdDate}
-                      </TableCell>
-                      <TableCell className="text-gray-700">
-                        {po.expectedDate}
-                      </TableCell>
-                      <TableCell className="text-gray-700">
-                        {po.actualDate}
-                      </TableCell>
-                      <TableCell className="font-medium text-gray-900">
-                        {po.totalAmount}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          className={
-                            po.status === "DRAFT"
-                              ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-100"
-                              : po.status === "RECEIVED"
+                        <div className="text-sm text-gray-500">
+                          {po.contactName}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-gray-700">
+                      {po.createdDate}
+                    </TableCell>
+                    <TableCell className="text-gray-700">
+                      {po.expectedDate}
+                    </TableCell>
+                    <TableCell className="text-gray-700">
+                      {po.actualDate}
+                    </TableCell>
+                    <TableCell className="font-medium text-gray-900">
+                      {po.totalAmount}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        className={
+                          po.status === "DRAFT"
+                            ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-100"
+                            : po.status === "RECEIVED"
                               ? "bg-green-100 text-green-700 hover:bg-green-100"
                               : "bg-gray-100 text-gray-700 hover:bg-gray-100"
-                          }
+                        }
+                      >
+                        {po.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          title="Edit"
                         >
-                          {po.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center justify-center gap-2">
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        {po.status === "DRAFT" && (
                           <Button
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8"
-                            title="Edit"
+                            onClick={() =>
+                              handleDeleteClick({
+                                id: po.id,
+                                poNumber: po.poNumber,
+                              })
+                            }
+                            title="Delete (DRAFT only)"
                           >
-                            <Edit className="w-4 h-4" />
+                            <Trash2 className="w-4 h-4" />
                           </Button>
-                          {po.status === "DRAFT" && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              onClick={() =>
-                                handleDeleteClick({
-                                  id: po.id,
-                                  poNumber: po.poNumber,
-                                })
-                              }
-                              title="Delete (DRAFT only)"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          )}
-                          {po.status === "DRAFT" && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-green-600"
-                              onClick={() => handleReceiveGoods(po.id)}
-                              title="Receive Goods"
-                            >
-                              <Check className="w-4 h-4" />
-                            </Button>
-                          )}
-                          {po.status === "RECEIVED" && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-blue-600"
-                              onClick={() => handleCloseOrder(po.id)}
-                              title="Close Order"
-                            >
-                              <X className="w-4 h-4" />
-                            </Button>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                }
+                        )}
+                        {po.status === "DRAFT" && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-green-600"
+                            onClick={() => handleReceiveGoods(po.id)}
+                            title="Receive Goods"
+                          >
+                            <Check className="w-4 h-4" />
+                          </Button>
+                        )}
+                        {po.status === "RECEIVED" && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-blue-600"
+                            onClick={() => handleCloseOrder(po.id)}
+                            title="Close Order"
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
           )}
@@ -639,7 +667,7 @@ export default function PurchaseOrdersPage() {
                         {page}
                       </PaginationLink>
                     </PaginationItem>
-                  )
+                  ),
                 )}
                 <PaginationItem>
                   <PaginationNext

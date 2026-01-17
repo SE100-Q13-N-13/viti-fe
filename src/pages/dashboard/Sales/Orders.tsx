@@ -39,11 +39,11 @@ import {
 import { useState, useEffect } from "react";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { orderService, type OrderResponse } from "@/services/order.service";
-import { 
-  PageContainer, 
-  PageHeader, 
-  PageError, 
-  EmptyState 
+import {
+  PageContainer,
+  PageHeader,
+  PageError,
+  EmptyState,
 } from "@/components/layout/PageLayout";
 
 interface Order {
@@ -172,8 +172,8 @@ export default function OrdersPage() {
 
   return (
     <PageContainer>
-      <PageHeader 
-        title="Order List" 
+      <PageHeader
+        title="Order List"
         subtitle="Manage and track all customer orders"
         onRefresh={fetchOrders}
         isLoading={loading}
@@ -197,7 +197,11 @@ export default function OrdersPage() {
               />
             </div>
 
-            <Button variant="outline" size="icon" className="shrink-0 border-slate-200 hover:bg-slate-50">
+            <Button
+              variant="outline"
+              size="icon"
+              className="shrink-0 border-slate-200 hover:bg-slate-50"
+            >
               <Filter className="w-4 h-4 text-slate-600" />
             </Button>
 
@@ -241,10 +245,12 @@ export default function OrdersPage() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16">
               <Loader2 className="w-10 h-10 animate-spin text-primary" />
-              <span className="mt-3 text-slate-500 font-medium">Loading orders...</span>
+              <span className="mt-3 text-slate-500 font-medium">
+                Loading orders...
+              </span>
             </div>
           ) : filteredOrders.length === 0 ? (
-            <EmptyState 
+            <EmptyState
               icon={<ShoppingCart className="w-8 h-8 text-slate-400" />}
               title="No orders found"
               description="Try adjusting your search or filter criteria"
@@ -254,20 +260,40 @@ export default function OrdersPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                    <TableHead className="font-semibold text-slate-600">Order No.</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Customer</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Order Type</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Total Amount</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Created Date</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                    <TableHead className="text-center font-semibold text-slate-600">Actions</TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Order No.
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Customer
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Order Type
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Total Amount
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Created Date
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Status
+                    </TableHead>
+                    <TableHead className="text-center font-semibold text-slate-600">
+                      Actions
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredOrders.map((order) => (
-                    <TableRow key={order.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors">
+                    <TableRow
+                      key={order.id}
+                      className="border-slate-50 hover:bg-slate-50/50 transition-colors"
+                    >
                       <TableCell>
-                        <Badge variant="outline" className="font-mono bg-slate-50">
+                        <Badge
+                          variant="outline"
+                          className="font-mono bg-slate-50"
+                        >
                           {order.orderNumber}
                         </Badge>
                       </TableCell>
@@ -282,7 +308,10 @@ export default function OrdersPage() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="secondary" className="bg-slate-100 text-slate-700">
+                        <Badge
+                          variant="secondary"
+                          className="bg-slate-100 text-slate-700"
+                        >
                           {order.orderType}
                         </Badge>
                       </TableCell>
@@ -298,10 +327,10 @@ export default function OrdersPage() {
                             order.status === "COMPLETED"
                               ? "bg-green-100 text-green-700 hover:bg-green-100"
                               : order.status === "CONFIRMED"
-                              ? "bg-blue-100 text-blue-700 hover:bg-blue-100"
-                              : order.status === "PENDING"
-                              ? "bg-amber-100 text-amber-700 hover:bg-amber-100"
-                              : "bg-red-100 text-red-700 hover:bg-red-100"
+                                ? "bg-blue-100 text-blue-700 hover:bg-blue-100"
+                                : order.status === "PENDING"
+                                  ? "bg-amber-100 text-amber-700 hover:bg-amber-100"
+                                  : "bg-red-100 text-red-700 hover:bg-red-100"
                           }
                         >
                           {order.status}
@@ -366,7 +395,9 @@ export default function OrdersPage() {
           {/* Pagination */}
           <div className="flex items-center justify-between pt-4 border-t border-slate-100">
             <p className="text-sm text-slate-500">
-              Showing <span className="font-medium">{filteredOrders.length}</span> orders
+              Showing{" "}
+              <span className="font-medium">{filteredOrders.length}</span>{" "}
+              orders
             </p>
             <Pagination>
               <PaginationContent>
@@ -374,7 +405,11 @@ export default function OrdersPage() {
                   <PaginationPrevious href="#" className="hover:bg-slate-100" />
                 </PaginationItem>
                 <PaginationItem>
-                  <PaginationLink href="#" isActive className="bg-primary text-white hover:bg-primary/90">
+                  <PaginationLink
+                    href="#"
+                    isActive
+                    className="bg-primary text-white hover:bg-primary/90"
+                  >
                     1
                   </PaginationLink>
                 </PaginationItem>

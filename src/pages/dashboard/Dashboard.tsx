@@ -29,12 +29,19 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { Badge } from "@/components/ui/badge";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
-import { 
-  ChevronDown, 
-  Bell, 
-  ChevronLeft, 
-  ChevronRight, 
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  ResponsiveContainer,
+} from "recharts";
+import {
+  ChevronDown,
+  Bell,
+  ChevronLeft,
+  ChevronRight,
   Loader2,
   TrendingUp,
   DollarSign,
@@ -44,13 +51,16 @@ import {
   AlertTriangle,
   Activity,
   BarChart3,
-  RefreshCw
+  RefreshCw,
 } from "lucide-react";
 import { CURRENT_USER } from "@/constants/user";
 import { useState, useEffect } from "react";
 import { dashboardService } from "@/services/dashboard.service";
 import { warrantyService } from "@/services/warranty.service";
-import type { WarrantyDashboardStats, WarrantyTicket } from "@/types/warranty.types";
+import type {
+  WarrantyDashboardStats,
+  WarrantyTicket,
+} from "@/types/warranty.types";
 import type { OrderResponse } from "@/services/order.service";
 import type { InventoryResponse } from "@/services/inventory.service";
 
@@ -110,10 +120,14 @@ export default function DashboardPage() {
   // State for dashboard data
   const [revenue, setRevenue] = useState(0);
   const [grossProfit, setGrossProfit] = useState(0);
-  const [topSellingProducts, setTopSellingProducts] = useState<TopSellingProduct[]>([]);
+  const [topSellingProducts, setTopSellingProducts] = useState<
+    TopSellingProduct[]
+  >([]);
   const [lowStockItems, setLowStockItems] = useState<LowStockItem[]>([]);
   const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
-  const [warrantyTickets, setWarrantyTickets] = useState<WarrantyTicketDisplay[]>([]);
+  const [warrantyTickets, setWarrantyTickets] = useState<
+    WarrantyTicketDisplay[]
+  >([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogDisplay[]>([]);
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
 
@@ -134,11 +148,15 @@ export default function DashboardPage() {
         const inventoryResponse = await dashboardService.getLowStockItems();
         if (inventoryResponse.data) {
           const lowStock = inventoryResponse.data
-            .filter((item: InventoryResponse) => item.quantityAvailable <= item.minThreshold)
+            .filter(
+              (item: InventoryResponse) =>
+                item.quantityAvailable <= item.minThreshold,
+            )
             .slice(0, 5)
             .map((item: InventoryResponse) => ({
               id: item.id,
-              product: `${item.productVariant?.productName || ''} ${item.productVariant?.variantName || ''}`.trim(),
+              product:
+                `${item.productVariant?.productName || ""} ${item.productVariant?.variantName || ""}`.trim(),
               quantity: item.quantityAvailable,
             }));
           setLowStockItems(lowStock);
@@ -159,12 +177,19 @@ export default function DashboardPage() {
           setPendingOrders(pending);
 
           // Calculate top selling products from orders
-          const productSales: Record<string, { orders: number; sales: number; name: string }> = {};
+          const productSales: Record<
+            string,
+            { orders: number; sales: number; name: string }
+          > = {};
           ordersResponse.data.content.forEach((order: OrderResponse) => {
             order.items?.forEach((item) => {
               const key = item.productVariantId;
               if (!productSales[key]) {
-                productSales[key] = { orders: 0, sales: 0, name: item.productName || item.variantName || 'Unknown' };
+                productSales[key] = {
+                  orders: 0,
+                  sales: 0,
+                  name: item.productName || item.variantName || "Unknown",
+                };
               }
               productSales[key].orders += item.quantity;
               productSales[key].sales += item.subtotal;
@@ -175,7 +200,7 @@ export default function DashboardPage() {
             .sort((a, b) => b[1].sales - a[1].sales)
             .slice(0, 5)
             .map(([id, data], index) => ({
-              id: `P${String(index + 1).padStart(4, '0')}`,
+              id: `P${String(index + 1).padStart(4, "0")}`,
               product: data.name,
               totalOrders: data.orders,
               totalSales: `$ ${data.sales.toLocaleString()}`,
@@ -209,7 +234,6 @@ export default function DashboardPage() {
         setAuditLogs([
           { text: "System initialized", time: new Date().toLocaleString() },
         ]);
-
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
       } finally {
@@ -228,7 +252,9 @@ export default function DashboardPage() {
             <div className="w-16 h-16 rounded-full border-4 border-slate-200 animate-pulse"></div>
             <Loader2 className="w-8 h-8 animate-spin text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
           </div>
-          <p className="text-sm text-slate-500 font-medium">Loading dashboard...</p>
+          <p className="text-sm text-slate-500 font-medium">
+            Loading dashboard...
+          </p>
         </div>
       </div>
     );
@@ -242,7 +268,9 @@ export default function DashboardPage() {
           <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
             Dashboard
           </h1>
-          <p className="text-sm text-slate-500 mt-1">Welcome back! Here's what's happening today.</p>
+          <p className="text-sm text-slate-500 mt-1">
+            Welcome back! Here's what's happening today.
+          </p>
         </div>
         <div className="flex items-center gap-3">
           <div className="hidden md:flex items-center gap-2 px-3 py-2 bg-white rounded-lg shadow-sm border border-slate-100">
@@ -251,11 +279,21 @@ export default function DashboardPage() {
               {CURRENT_USER.role} • {CURRENT_USER.name}
             </span>
           </div>
-          <Button variant="ghost" size="icon" className="relative hover:bg-slate-100 transition-colors">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative hover:bg-slate-100 transition-colors"
+          >
             <Bell className="w-5 h-5 text-slate-600" />
-            <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center font-bold">3</span>
+            <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center font-bold">
+              3
+            </span>
           </Button>
-          <Button variant="outline" size="icon" className="hover:bg-slate-100 transition-colors">
+          <Button
+            variant="outline"
+            size="icon"
+            className="hover:bg-slate-100 transition-colors"
+          >
             <RefreshCw className="w-4 h-4 text-slate-600" />
           </Button>
         </div>
@@ -280,15 +318,21 @@ export default function DashboardPage() {
                   <div className="p-2 bg-white/20 rounded-lg">
                     <DollarSign className="w-4 h-4" />
                   </div>
-                  <span className="text-sm font-medium opacity-90">Revenue</span>
+                  <span className="text-sm font-medium opacity-90">
+                    Revenue
+                  </span>
                 </div>
                 <Checkbox
                   checked={showRevenue}
-                  onCheckedChange={(checked) => setShowRevenue(checked as boolean)}
+                  onCheckedChange={(checked) =>
+                    setShowRevenue(checked as boolean)
+                  }
                   className="w-5 h-5 border-white/50 data-[state=checked]:bg-white data-[state=checked]:text-orange-500"
                 />
               </div>
-              <div className="text-3xl font-bold mt-3">$ {revenue.toLocaleString()}</div>
+              <div className="text-3xl font-bold mt-3">
+                $ {revenue.toLocaleString()}
+              </div>
               <div className="flex items-center gap-1 mt-2 text-sm opacity-90">
                 <TrendingUp className="w-4 h-4" />
                 <span>From warranty services</span>
@@ -303,15 +347,21 @@ export default function DashboardPage() {
                   <div className="p-2 bg-white/20 rounded-lg">
                     <TrendingUp className="w-4 h-4" />
                   </div>
-                  <span className="text-sm font-medium opacity-90">Gross Profit</span>
+                  <span className="text-sm font-medium opacity-90">
+                    Gross Profit
+                  </span>
                 </div>
                 <Checkbox
                   checked={showGrossProfit}
-                  onCheckedChange={(checked) => setShowGrossProfit(checked as boolean)}
+                  onCheckedChange={(checked) =>
+                    setShowGrossProfit(checked as boolean)
+                  }
                   className="w-5 h-5 border-white/50 data-[state=checked]:bg-white data-[state=checked]:text-teal-500"
                 />
               </div>
-              <div className="text-3xl font-bold mt-3">$ {grossProfit.toLocaleString()}</div>
+              <div className="text-3xl font-bold mt-3">
+                $ {grossProfit.toLocaleString()}
+              </div>
               <div className="flex items-center gap-1 mt-2 text-sm opacity-90">
                 <Activity className="w-4 h-4" />
                 <span>Service revenue</span>
@@ -323,7 +373,9 @@ export default function DashboardPage() {
         {/* Chart Card */}
         <Card className="lg:col-span-8 xl:col-span-9 shadow-lg border-0 bg-white/80 backdrop-blur-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-lg font-semibold text-slate-800">Revenue Trends</CardTitle>
+            <CardTitle className="text-lg font-semibold text-slate-800">
+              Revenue Trends
+            </CardTitle>
             <Select defaultValue="month">
               <SelectTrigger className="w-32 h-9 text-sm border-slate-200 focus:ring-primary">
                 <SelectValue placeholder="By Month" />
@@ -336,12 +388,19 @@ export default function DashboardPage() {
             </Select>
           </CardHeader>
           <CardContent className="pb-4">
-            <ChartContainer config={chartConfig} className="h-48 md:h-56 w-full">
+            <ChartContainer
+              config={chartConfig}
+              className="h-48 md:h-56 w-full"
+            >
               <LineChart
                 data={chartData}
                 margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="#e2e8f0"
+                />
                 <XAxis
                   dataKey="month"
                   tickLine={false}
@@ -356,7 +415,7 @@ export default function DashboardPage() {
                   tickMargin={8}
                   fontSize={12}
                   stroke="#94a3b8"
-                  domain={[0, 'auto']}
+                  domain={[0, "auto"]}
                 />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 {showRevenue && (
@@ -419,8 +478,12 @@ export default function DashboardPage() {
                       style={{ left: "5%", top: "20%" }}
                     >
                       <div className="text-center text-white">
-                        <div className="text-xs font-medium opacity-90">Laptop</div>
-                        <div className="text-xl md:text-2xl font-bold">4,567</div>
+                        <div className="text-xs font-medium opacity-90">
+                          Laptop
+                        </div>
+                        <div className="text-xl md:text-2xl font-bold">
+                          4,567
+                        </div>
                         <div className="text-[10px] opacity-75">Per Day</div>
                       </div>
                     </div>
@@ -438,9 +501,15 @@ export default function DashboardPage() {
                       style={{ left: "45%", top: "10%" }}
                     >
                       <div className="text-center text-white">
-                        <div className="text-[10px] md:text-xs font-medium opacity-90">Screen</div>
-                        <div className="text-base md:text-lg font-bold">1,845</div>
-                        <div className="text-[9px] md:text-[10px] opacity-75">Per Day</div>
+                        <div className="text-[10px] md:text-xs font-medium opacity-90">
+                          Screen
+                        </div>
+                        <div className="text-base md:text-lg font-bold">
+                          1,845
+                        </div>
+                        <div className="text-[9px] md:text-[10px] opacity-75">
+                          Per Day
+                        </div>
                       </div>
                     </div>
                   </TooltipTrigger>
@@ -457,9 +526,15 @@ export default function DashboardPage() {
                       style={{ left: "48%", top: "38%" }}
                     >
                       <div className="text-center text-white">
-                        <div className="text-[10px] md:text-xs font-medium opacity-90">Mouse</div>
-                        <div className="text-base md:text-lg font-bold">3,167</div>
-                        <div className="text-[9px] md:text-[10px] opacity-75">Per Day</div>
+                        <div className="text-[10px] md:text-xs font-medium opacity-90">
+                          Mouse
+                        </div>
+                        <div className="text-base md:text-lg font-bold">
+                          3,167
+                        </div>
+                        <div className="text-[9px] md:text-[10px] opacity-75">
+                          Per Day
+                        </div>
                       </div>
                     </div>
                   </TooltipTrigger>
@@ -488,37 +563,62 @@ export default function DashboardPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="border-slate-100 hover:bg-transparent">
-                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">ID</TableHead>
-                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Product</TableHead>
-                    <TableHead className="py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">Orders</TableHead>
-                    <TableHead className="py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">Sales</TableHead>
+                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      ID
+                    </TableHead>
+                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      Product
+                    </TableHead>
+                    <TableHead className="py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      Orders
+                    </TableHead>
+                    <TableHead className="py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      Sales
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {topSellingProducts.map((product, index) => (
-                    <TableRow key={product.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors">
+                    <TableRow
+                      key={product.id}
+                      className="border-slate-50 hover:bg-slate-50/50 transition-colors"
+                    >
                       <TableCell className="py-3">
-                        <Badge variant="outline" className="font-mono text-xs bg-slate-50">
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-xs bg-slate-50"
+                        >
                           {product.id}
                         </Badge>
                       </TableCell>
                       <TableCell className="py-3">
                         <div className="flex items-center gap-2">
-                          <div className={`w-2 h-2 rounded-full ${index === 0 ? 'bg-amber-500' : index === 1 ? 'bg-slate-400' : index === 2 ? 'bg-orange-400' : 'bg-slate-300'}`}></div>
-                          <span className="font-medium text-slate-700 text-sm">{product.product}</span>
+                          <div
+                            className={`w-2 h-2 rounded-full ${index === 0 ? "bg-amber-500" : index === 1 ? "bg-slate-400" : index === 2 ? "bg-orange-400" : "bg-slate-300"}`}
+                          ></div>
+                          <span className="font-medium text-slate-700 text-sm">
+                            {product.product}
+                          </span>
                         </div>
                       </TableCell>
                       <TableCell className="py-3 text-right">
-                        <span className="font-semibold text-slate-800">{product.totalOrders.toLocaleString()}</span>
+                        <span className="font-semibold text-slate-800">
+                          {product.totalOrders.toLocaleString()}
+                        </span>
                       </TableCell>
                       <TableCell className="py-3 text-right">
-                        <span className="font-semibold text-green-600">{product.totalSales}</span>
+                        <span className="font-semibold text-green-600">
+                          {product.totalSales}
+                        </span>
                       </TableCell>
                     </TableRow>
                   ))}
                   {topSellingProducts.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={4} className="py-8 text-center text-slate-400">
+                      <TableCell
+                        colSpan={4}
+                        className="py-8 text-center text-slate-400"
+                      >
                         <Package className="w-8 h-8 mx-auto mb-2 opacity-50" />
                         No products data available
                       </TableCell>
@@ -540,7 +640,9 @@ export default function DashboardPage() {
               <AlertTriangle className="w-5 h-5 text-red-500" />
               Low Stock Alert
               {lowStockItems.length > 0 && (
-                <Badge variant="destructive" className="ml-auto text-xs">{lowStockItems.length}</Badge>
+                <Badge variant="destructive" className="ml-auto text-xs">
+                  {lowStockItems.length}
+                </Badge>
               )}
             </CardTitle>
           </CardHeader>
@@ -549,24 +651,43 @@ export default function DashboardPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="border-slate-100 hover:bg-transparent">
-                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">ID</TableHead>
-                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Product</TableHead>
-                    <TableHead className="py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">Qty</TableHead>
+                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      ID
+                    </TableHead>
+                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      Product
+                    </TableHead>
+                    <TableHead className="py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      Qty
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {lowStockItems.map((item, idx) => (
-                    <TableRow key={idx} className="border-slate-50 hover:bg-red-50/50 transition-colors">
+                    <TableRow
+                      key={idx}
+                      className="border-slate-50 hover:bg-red-50/50 transition-colors"
+                    >
                       <TableCell className="py-3">
-                        <Badge variant="outline" className="font-mono text-xs bg-slate-50">
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-xs bg-slate-50"
+                        >
                           {item.id.slice(0, 8)}
                         </Badge>
                       </TableCell>
                       <TableCell className="py-3">
-                        <span className="font-medium text-slate-700 text-sm line-clamp-1">{item.product}</span>
+                        <span className="font-medium text-slate-700 text-sm line-clamp-1">
+                          {item.product}
+                        </span>
                       </TableCell>
                       <TableCell className="py-3 text-right">
-                        <Badge variant={item.quantity <= 5 ? "destructive" : "secondary"} className="font-semibold">
+                        <Badge
+                          variant={
+                            item.quantity <= 5 ? "destructive" : "secondary"
+                          }
+                          className="font-semibold"
+                        >
                           {item.quantity.toLocaleString()}
                         </Badge>
                       </TableCell>
@@ -574,7 +695,10 @@ export default function DashboardPage() {
                   ))}
                   {lowStockItems.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={3} className="py-8 text-center text-slate-400">
+                      <TableCell
+                        colSpan={3}
+                        className="py-8 text-center text-slate-400"
+                      >
                         <Package className="w-8 h-8 mx-auto mb-2 opacity-50" />
                         All items are well stocked
                       </TableCell>
@@ -593,7 +717,9 @@ export default function DashboardPage() {
               <ShoppingCart className="w-5 h-5 text-blue-500" />
               Pending Orders
               {pendingOrders.length > 0 && (
-                <Badge className="ml-auto text-xs bg-blue-500">{pendingOrders.length}</Badge>
+                <Badge className="ml-auto text-xs bg-blue-500">
+                  {pendingOrders.length}
+                </Badge>
               )}
             </CardTitle>
           </CardHeader>
@@ -602,30 +728,49 @@ export default function DashboardPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="border-slate-100 hover:bg-transparent">
-                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">ID</TableHead>
-                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Customer</TableHead>
-                    <TableHead className="py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">Total</TableHead>
+                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      ID
+                    </TableHead>
+                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      Customer
+                    </TableHead>
+                    <TableHead className="py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      Total
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {pendingOrders.map((order) => (
-                    <TableRow key={order.id} className="border-slate-50 hover:bg-blue-50/50 transition-colors">
+                    <TableRow
+                      key={order.id}
+                      className="border-slate-50 hover:bg-blue-50/50 transition-colors"
+                    >
                       <TableCell className="py-3">
-                        <Badge variant="outline" className="font-mono text-xs bg-slate-50">
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-xs bg-slate-50"
+                        >
                           {order.id}
                         </Badge>
                       </TableCell>
                       <TableCell className="py-3">
-                        <span className="font-medium text-slate-700 text-sm">{order.customer}</span>
+                        <span className="font-medium text-slate-700 text-sm">
+                          {order.customer}
+                        </span>
                       </TableCell>
                       <TableCell className="py-3 text-right">
-                        <span className="font-semibold text-blue-600">{order.total}</span>
+                        <span className="font-semibold text-blue-600">
+                          {order.total}
+                        </span>
                       </TableCell>
                     </TableRow>
                   ))}
                   {pendingOrders.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={3} className="py-8 text-center text-slate-400">
+                      <TableCell
+                        colSpan={3}
+                        className="py-8 text-center text-slate-400"
+                      >
                         <ShoppingCart className="w-8 h-8 mx-auto mb-2 opacity-50" />
                         No pending orders
                       </TableCell>
@@ -644,7 +789,9 @@ export default function DashboardPage() {
               <Wrench className="w-5 h-5 text-purple-500" />
               Warranty Tickets
               {warrantyTickets.length > 0 && (
-                <Badge className="ml-auto text-xs bg-purple-500">{warrantyTickets.length}</Badge>
+                <Badge className="ml-auto text-xs bg-purple-500">
+                  {warrantyTickets.length}
+                </Badge>
               )}
             </CardTitle>
           </CardHeader>
@@ -653,30 +800,51 @@ export default function DashboardPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="border-slate-100 hover:bg-transparent">
-                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">ID</TableHead>
-                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Technician</TableHead>
-                    <TableHead className="py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</TableHead>
+                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      ID
+                    </TableHead>
+                    <TableHead className="py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      Technician
+                    </TableHead>
+                    <TableHead className="py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      Status
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {warrantyTickets.map((ticket) => (
-                    <TableRow key={ticket.id} className="border-slate-50 hover:bg-purple-50/50 transition-colors">
+                    <TableRow
+                      key={ticket.id}
+                      className="border-slate-50 hover:bg-purple-50/50 transition-colors"
+                    >
                       <TableCell className="py-3">
-                        <Badge variant="outline" className="font-mono text-xs bg-slate-50">
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-xs bg-slate-50"
+                        >
                           {ticket.id}
                         </Badge>
                       </TableCell>
                       <TableCell className="py-3">
-                        <span className="font-medium text-slate-700 text-sm">{ticket.technician}</span>
+                        <span className="font-medium text-slate-700 text-sm">
+                          {ticket.technician}
+                        </span>
                       </TableCell>
                       <TableCell className="py-3 text-right">
-                        <Badge 
-                          variant="secondary" 
+                        <Badge
+                          variant="secondary"
                           className={`text-xs ${
-                            ticket.status.toLowerCase().includes('completed') ? 'bg-green-100 text-green-700' :
-                            ticket.status.toLowerCase().includes('processing') ? 'bg-blue-100 text-blue-700' :
-                            ticket.status.toLowerCase().includes('waiting') ? 'bg-amber-100 text-amber-700' :
-                            'bg-slate-100 text-slate-700'
+                            ticket.status.toLowerCase().includes("completed")
+                              ? "bg-green-100 text-green-700"
+                              : ticket.status
+                                    .toLowerCase()
+                                    .includes("processing")
+                                ? "bg-blue-100 text-blue-700"
+                                : ticket.status
+                                      .toLowerCase()
+                                      .includes("waiting")
+                                  ? "bg-amber-100 text-amber-700"
+                                  : "bg-slate-100 text-slate-700"
                           }`}
                         >
                           {ticket.status}
@@ -686,7 +854,10 @@ export default function DashboardPage() {
                   ))}
                   {warrantyTickets.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={3} className="py-8 text-center text-slate-400">
+                      <TableCell
+                        colSpan={3}
+                        className="py-8 text-center text-slate-400"
+                      >
                         <Wrench className="w-8 h-8 mx-auto mb-2 opacity-50" />
                         No warranty tickets
                       </TableCell>
@@ -716,11 +887,19 @@ export default function DashboardPage() {
                   <AlertTriangle className="w-5 h-5 text-red-500" />
                 </div>
                 <div>
-                  <span className="text-red-600 font-medium text-sm">Audit Log conflicts detected</span>
-                  <p className="text-xs text-red-400 mt-0.5">Requires immediate attention</p>
+                  <span className="text-red-600 font-medium text-sm">
+                    Audit Log conflicts detected
+                  </span>
+                  <p className="text-xs text-red-400 mt-0.5">
+                    Requires immediate attention
+                  </p>
                 </div>
               </div>
-              <Button variant="outline" size="sm" className="text-xs h-9 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700">
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-xs h-9 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+              >
                 Investigate
               </Button>
             </div>
@@ -738,10 +917,15 @@ export default function DashboardPage() {
           <CardContent>
             <div className="space-y-3">
               {auditLogs.map((log, idx) => (
-                <div key={idx} className="flex items-start gap-3 p-3 bg-slate-50/50 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors">
+                <div
+                  key={idx}
+                  className="flex items-start gap-3 p-3 bg-slate-50/50 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors"
+                >
                   <div className="w-2 h-2 rounded-full bg-indigo-500 mt-2 shrink-0"></div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-slate-700 font-medium">{log.text}</p>
+                    <p className="text-sm text-slate-700 font-medium">
+                      {log.text}
+                    </p>
                     <p className="text-xs text-slate-400 mt-1">{log.time}</p>
                   </div>
                 </div>
@@ -749,12 +933,18 @@ export default function DashboardPage() {
               {auditLogs.length === 0 && (
                 <div className="text-center py-8">
                   <Activity className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                  <p className="text-sm text-slate-400">No audit logs available</p>
+                  <p className="text-sm text-slate-400">
+                    No audit logs available
+                  </p>
                 </div>
               )}
             </div>
             <div className="flex items-center justify-center gap-2 mt-6">
-              <Button variant="outline" size="sm" className="text-slate-500 gap-1 h-9">
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-slate-500 gap-1 h-9"
+              >
                 <ChevronLeft className="w-4 h-4" />
                 Previous
               </Button>
@@ -762,10 +952,18 @@ export default function DashboardPage() {
                 <Button variant="default" size="sm" className="w-9 h-9 p-0">
                   1
                 </Button>
-                <Button variant="ghost" size="sm" className="w-9 h-9 p-0 text-slate-500">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-9 h-9 p-0 text-slate-500"
+                >
                   2
                 </Button>
-                <Button variant="ghost" size="sm" className="w-9 h-9 p-0 text-slate-500">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-9 h-9 p-0 text-slate-500"
+                >
                   3
                 </Button>
               </div>

@@ -64,7 +64,11 @@ import { categoryService } from "@/services/category.service";
 import { productService } from "@/services/product.service";
 import type { Category } from "@/types/category.types";
 import type { Product } from "@/types/product.types";
-import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageLayout";
+import {
+  PageContainer,
+  PageHeader,
+  EmptyState,
+} from "@/components/layout/PageLayout";
 
 export default function PromotionListPage() {
   const navigate = useNavigate();
@@ -262,7 +266,7 @@ export default function PromotionListPage() {
   const handleToggleStatus = async (promotion: PromotionResponse) => {
     try {
       const response = await promotionService.togglePromotionStatus(
-        promotion.id
+        promotion.id,
       );
       console.log("Toggle status response:", response);
 
@@ -271,7 +275,7 @@ export default function PromotionListPage() {
 
       if (updatedPromotion) {
         setPromotions(
-          promotions.map((p) => (p.id === promotion.id ? updatedPromotion : p))
+          promotions.map((p) => (p.id === promotion.id ? updatedPromotion : p)),
         );
       } else {
         // Fallback: just refresh the list
@@ -431,7 +435,7 @@ export default function PromotionListPage() {
     try {
       const response = await promotionService.updatePromotion(
         editingPromotion.id,
-        formData
+        formData,
       );
       console.log("Update promotion response:", response);
 
@@ -440,8 +444,8 @@ export default function PromotionListPage() {
       if (updatedPromotion) {
         setPromotions(
           promotions.map((p) =>
-            p.id === editingPromotion.id ? updatedPromotion : p
-          )
+            p.id === editingPromotion.id ? updatedPromotion : p,
+          ),
         );
       }
 
@@ -460,8 +464,8 @@ export default function PromotionListPage() {
 
   return (
     <PageContainer>
-      <PageHeader 
-        title="Promotion List" 
+      <PageHeader
+        title="Promotion List"
         subtitle="Manage discounts and promotional campaigns"
         onRefresh={fetchPromotions}
       />
@@ -481,7 +485,10 @@ export default function PromotionListPage() {
           <Plus className="mr-2 w-4 h-4" />
           New Promotion
         </Button>
-        <Button variant="outline" className="border-slate-200 hover:bg-slate-50">
+        <Button
+          variant="outline"
+          className="border-slate-200 hover:bg-slate-50"
+        >
           <Plus className="mr-2 w-4 h-4" />
           Import CSV
         </Button>
@@ -506,7 +513,11 @@ export default function PromotionListPage() {
               />
             </div>
 
-            <Button variant="outline" size="icon" className="shrink-0 border-slate-200 hover:bg-slate-50">
+            <Button
+              variant="outline"
+              size="icon"
+              className="shrink-0 border-slate-200 hover:bg-slate-50"
+            >
               <Filter className="w-4 h-4" />
             </Button>
 
@@ -540,10 +551,12 @@ export default function PromotionListPage() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16">
               <Loader2 className="w-10 h-10 animate-spin text-primary" />
-              <span className="mt-3 text-slate-500 font-medium">Loading promotions...</span>
+              <span className="mt-3 text-slate-500 font-medium">
+                Loading promotions...
+              </span>
             </div>
           ) : filteredPromotions.length === 0 ? (
-            <EmptyState 
+            <EmptyState
               icon={<Tag className="w-8 h-8 text-slate-400" />}
               title="No promotions found"
               description="Create your first promotional campaign"
@@ -553,146 +566,150 @@ export default function PromotionListPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                  <TableHead>Code</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Value</TableHead>
-                  <TableHead>Period</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Usage</TableHead>
-                  <TableHead>Priority</TableHead>
-                  <TableHead className="text-center">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {currentPromotions.map((promo) => (
-                  <TableRow key={promo.id}>
-                    <TableCell>
-                      <Badge variant="outline" className="font-mono">
-                        {promo.code}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <button
-                        onClick={() => navigate(`/promotions/${promo.id}`)}
-                        className="font-medium text-indigo-900 hover:underline cursor-pointer"
-                      >
-                        {promo.name}
-                      </button>
-                      {promo.description && (
-                        <div className="text-sm text-gray-500 truncate max-w-[200px]">
-                          {promo.description}
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <div className="font-medium">
-                          {getTypeLabel(promo.type)}
-                        </div>
-                        <div className="text-sm text-gray-500">
-                          {promo.scope}
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-semibold text-green-600">
-                        {promo.type === "PERCENTAGE"
-                          ? `${promo.value}%`
-                          : `$${promo.value.toFixed(2)}`}
-                      </span>
-                      {promo.maxDiscountAmount && (
-                        <div className="text-xs text-gray-500">
-                          Max: ${promo.maxDiscountAmount.toFixed(2)}
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        <div>{formatDate(promo.startDate)}</div>
-                        <div className="text-gray-500">
-                          to {formatDate(promo.endDate)}
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        className={getStatusColor(promo.status)}
-                        variant="secondary"
-                      >
-                        {promo.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        {promo.usageLimit ? (
-                          <>
-                            <span className="font-medium">
-                              {promo.usageCount || 0}
-                            </span>
-                            <span className="text-gray-500">
-                              /{promo.usageLimit}
-                            </span>
-                          </>
-                        ) : (
-                          <span className="text-gray-500">Unlimited</span>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        className="bg-gray-200 text-gray-800 hover:bg-gray-200"
-                        variant="secondary"
-                      >
-                        {promo.priority}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center justify-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => handleToggleStatus(promo)}
-                          title={promo.isActive ? "Deactivate" : "Activate"}
-                        >
-                          {promo.isActive ? (
-                            <ToggleRight className="text-green-600" />
-                          ) : (
-                            <ToggleLeft className="text-gray-400" />
-                          )}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => handleEditClick(promo)}
-                          title="Edit"
-                        >
-                          <Edit />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() =>
-                            handleDeleteClick({
-                              id: promo.id,
-                              name: promo.name,
-                            })
-                          }
-                        >
-                          <Trash2 />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <MoreHorizontal />
-                        </Button>
-                      </div>
-                    </TableCell>
+                    <TableHead>Code</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Value</TableHead>
+                    <TableHead>Period</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Usage</TableHead>
+                    <TableHead>Priority</TableHead>
+                    <TableHead className="text-center">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {currentPromotions.map((promo) => (
+                    <TableRow key={promo.id}>
+                      <TableCell>
+                        <Badge variant="outline" className="font-mono">
+                          {promo.code}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <button
+                          onClick={() => navigate(`/promotions/${promo.id}`)}
+                          className="font-medium text-indigo-900 hover:underline cursor-pointer"
+                        >
+                          {promo.name}
+                        </button>
+                        {promo.description && (
+                          <div className="text-sm text-gray-500 truncate max-w-[200px]">
+                            {promo.description}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <div className="font-medium">
+                            {getTypeLabel(promo.type)}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {promo.scope}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <span className="font-semibold text-green-600">
+                          {promo.type === "PERCENTAGE"
+                            ? `${promo.value}%`
+                            : `$${promo.value.toFixed(2)}`}
+                        </span>
+                        {promo.maxDiscountAmount && (
+                          <div className="text-xs text-gray-500">
+                            Max: ${promo.maxDiscountAmount.toFixed(2)}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          <div>{formatDate(promo.startDate)}</div>
+                          <div className="text-gray-500">
+                            to {formatDate(promo.endDate)}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          className={getStatusColor(promo.status)}
+                          variant="secondary"
+                        >
+                          {promo.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          {promo.usageLimit ? (
+                            <>
+                              <span className="font-medium">
+                                {promo.usageCount || 0}
+                              </span>
+                              <span className="text-gray-500">
+                                /{promo.usageLimit}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-gray-500">Unlimited</span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          className="bg-gray-200 text-gray-800 hover:bg-gray-200"
+                          variant="secondary"
+                        >
+                          {promo.priority}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center justify-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => handleToggleStatus(promo)}
+                            title={promo.isActive ? "Deactivate" : "Activate"}
+                          >
+                            {promo.isActive ? (
+                              <ToggleRight className="text-green-600" />
+                            ) : (
+                              <ToggleLeft className="text-gray-400" />
+                            )}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => handleEditClick(promo)}
+                            title="Edit"
+                          >
+                            <Edit />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() =>
+                              handleDeleteClick({
+                                id: promo.id,
+                                name: promo.name,
+                              })
+                            }
+                          >
+                            <Trash2 />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                          >
+                            <MoreHorizontal />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
           )}
 
@@ -723,7 +740,7 @@ export default function PromotionListPage() {
                         {page}
                       </PaginationLink>
                     </PaginationItem>
-                  )
+                  ),
                 )}
                 <PaginationItem>
                   <PaginationNext
@@ -891,7 +908,7 @@ export default function PromotionListPage() {
                                   id={`cat-${category.id}`}
                                   checked={
                                     formData.applicableCategoryIds?.includes(
-                                      category.id
+                                      category.id,
                                     ) || false
                                   }
                                   onCheckedChange={(checked) => {
@@ -910,7 +927,7 @@ export default function PromotionListPage() {
                                         ...formData,
                                         applicableCategoryIds:
                                           currentIds.filter(
-                                            (id) => id !== category.id
+                                            (id) => id !== category.id,
                                           ),
                                       });
                                     }
@@ -947,7 +964,7 @@ export default function PromotionListPage() {
                                     id={`prod-${product.id}`}
                                     checked={
                                       formData.applicableProductIds?.includes(
-                                        product.id
+                                        product.id,
                                       ) || false
                                     }
                                     onCheckedChange={(checked) => {
@@ -966,7 +983,7 @@ export default function PromotionListPage() {
                                           ...formData,
                                           applicableProductIds:
                                             currentIds.filter(
-                                              (id) => id !== product.id
+                                              (id) => id !== product.id,
                                             ),
                                         });
                                       }
@@ -1130,7 +1147,7 @@ export default function PromotionListPage() {
                       <input
                         type="checkbox"
                         checked={formData.applicableCustomerTiers?.includes(
-                          tier
+                          tier,
                         )}
                         onChange={(e) => {
                           const tiers = formData.applicableCustomerTiers || [];
@@ -1143,7 +1160,7 @@ export default function PromotionListPage() {
                             setFormData({
                               ...formData,
                               applicableCustomerTiers: tiers.filter(
-                                (t) => t !== tier
+                                (t) => t !== tier,
                               ),
                             });
                           }
@@ -1446,7 +1463,7 @@ export default function PromotionListPage() {
                         >
                           <Checkbox
                             checked={formData.applicableCategoryIds?.includes(
-                              category.id
+                              category.id,
                             )}
                             onCheckedChange={(checked) => {
                               const currentIds =
@@ -1456,7 +1473,7 @@ export default function PromotionListPage() {
                                 applicableCategoryIds: checked
                                   ? [...currentIds, category.id]
                                   : currentIds.filter(
-                                      (id) => id !== category.id
+                                      (id) => id !== category.id,
                                     ),
                               });
                             }}
@@ -1488,7 +1505,7 @@ export default function PromotionListPage() {
                         >
                           <Checkbox
                             checked={formData.applicableProductIds?.includes(
-                              product.id
+                              product.id,
                             )}
                             onCheckedChange={(checked) => {
                               const currentIds =
@@ -1498,7 +1515,7 @@ export default function PromotionListPage() {
                                 applicableProductIds: checked
                                   ? [...currentIds, product.id]
                                   : currentIds.filter(
-                                      (id) => id !== product.id
+                                      (id) => id !== product.id,
                                     ),
                               });
                             }}
@@ -1524,7 +1541,7 @@ export default function PromotionListPage() {
                       <label key={tier} className="flex items-center space-x-2">
                         <Checkbox
                           checked={formData.applicableCustomerTiers?.includes(
-                            tier
+                            tier,
                           )}
                           onCheckedChange={(checked) => {
                             const currentTiers =
@@ -1539,7 +1556,7 @@ export default function PromotionListPage() {
                         />
                         <span className="text-sm">{tier}</span>
                       </label>
-                    )
+                    ),
                   )}
                 </div>
               </div>

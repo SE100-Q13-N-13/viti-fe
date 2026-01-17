@@ -51,7 +51,11 @@ import {
   inventoryService,
   type InventoryResponse,
 } from "@/services/inventory.service";
-import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageLayout";
+import {
+  PageContainer,
+  PageHeader,
+  EmptyState,
+} from "@/components/layout/PageLayout";
 
 interface InventoryItem {
   id: string;
@@ -100,7 +104,7 @@ export default function AllInventoryPage() {
           reserved: item.quantityReserved || 0,
           available: item.quantityAvailable || 0,
           status: "Active" as const,
-        })
+        }),
       );
 
       setInventoryData(transformedData);
@@ -114,22 +118,22 @@ export default function AllInventoryPage() {
           setError("Authentication required. Please sign in.");
         } else if (status === 403) {
           setError(
-            "You don't have permission to view inventory. ADMIN or EMPLOYEE role required."
+            "You don't have permission to view inventory. ADMIN or EMPLOYEE role required.",
           );
         } else if (status === 400) {
           setError(
-            "Invalid request. Please check your authentication and try again."
+            "Invalid request. Please check your authentication and try again.",
           );
         } else {
           setError(
             `Server error (${status}): ${
               err.response.data?.message || "Failed to fetch inventory"
-            }`
+            }`,
           );
         }
       } else if (err.request) {
         setError(
-          "Cannot connect to server. Please check if the backend is running."
+          "Cannot connect to server. Please check if the backend is running.",
         );
       } else {
         setError(err.message || "Failed to fetch inventory data");
@@ -152,7 +156,7 @@ export default function AllInventoryPage() {
       item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.sku.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.supplier.toLowerCase().includes(searchTerm.toLowerCase())
+      item.supplier.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const filteredParts = partsComponents.filter(
@@ -160,7 +164,7 @@ export default function AllInventoryPage() {
       item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.sku.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.supplier.toLowerCase().includes(searchTerm.toLowerCase())
+      item.supplier.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const handleStockAdjustment = (item: InventoryItem) => {
@@ -192,8 +196,8 @@ export default function AllInventoryPage() {
 
   return (
     <PageContainer>
-      <PageHeader 
-        title="Inventory" 
+      <PageHeader
+        title="Inventory"
         subtitle="Manage stock levels and adjustments"
         onRefresh={fetchInventory}
       />
@@ -215,8 +219,18 @@ export default function AllInventoryPage() {
         className="mb-4"
       >
         <TabsList className="bg-white/80 backdrop-blur-sm shadow-sm">
-          <TabsTrigger value="variants" className="data-[state=active]:bg-primary data-[state=active]:text-white">Product Variants</TabsTrigger>
-          <TabsTrigger value="components" className="data-[state=active]:bg-primary data-[state=active]:text-white">Parts Component</TabsTrigger>
+          <TabsTrigger
+            value="variants"
+            className="data-[state=active]:bg-primary data-[state=active]:text-white"
+          >
+            Product Variants
+          </TabsTrigger>
+          <TabsTrigger
+            value="components"
+            className="data-[state=active]:bg-primary data-[state=active]:text-white"
+          >
+            Parts Component
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -235,7 +249,11 @@ export default function AllInventoryPage() {
           </div>
 
           {/* Filters */}
-          <Button variant="outline" size="icon" className="shrink-0 border-slate-200 hover:bg-slate-50">
+          <Button
+            variant="outline"
+            size="icon"
+            className="shrink-0 border-slate-200 hover:bg-slate-50"
+          >
             <Filter className="w-4 h-4" />
           </Button>
 
@@ -283,7 +301,9 @@ export default function AllInventoryPage() {
           {loading && (
             <div className="flex flex-col items-center justify-center py-16">
               <Loader2 className="w-10 h-10 animate-spin text-primary" />
-              <span className="mt-3 text-slate-500 font-medium">Loading inventory data...</span>
+              <span className="mt-3 text-slate-500 font-medium">
+                Loading inventory data...
+              </span>
             </div>
           )}
 
@@ -499,8 +519,8 @@ export default function AllInventoryPage() {
                     difference > 0
                       ? "text-green-600"
                       : difference < 0
-                      ? "text-red-600"
-                      : ""
+                        ? "text-red-600"
+                        : ""
                   }`}
                 />
               </div>
@@ -572,7 +592,7 @@ export default function AllInventoryPage() {
                   value={editItem?.name || ""}
                   onChange={(e) =>
                     setEditItem((prev) =>
-                      prev ? { ...prev, name: e.target.value } : prev
+                      prev ? { ...prev, name: e.target.value } : prev,
                     )
                   }
                   className="bg-white"
@@ -584,7 +604,7 @@ export default function AllInventoryPage() {
                   value={editItem?.sku || ""}
                   onChange={(e) =>
                     setEditItem((prev) =>
-                      prev ? { ...prev, sku: e.target.value } : prev
+                      prev ? { ...prev, sku: e.target.value } : prev,
                     )
                   }
                   className="bg-white"
@@ -599,7 +619,7 @@ export default function AllInventoryPage() {
                   value={editItem?.category || ""}
                   onChange={(e) =>
                     setEditItem((prev) =>
-                      prev ? { ...prev, category: e.target.value } : prev
+                      prev ? { ...prev, category: e.target.value } : prev,
                     )
                   }
                   className="bg-white"
@@ -611,7 +631,7 @@ export default function AllInventoryPage() {
                   value={editItem?.supplier || ""}
                   onChange={(e) =>
                     setEditItem((prev) =>
-                      prev ? { ...prev, supplier: e.target.value } : prev
+                      prev ? { ...prev, supplier: e.target.value } : prev,
                     )
                   }
                   className="bg-white"
@@ -629,7 +649,7 @@ export default function AllInventoryPage() {
                     setEditItem((prev) =>
                       prev
                         ? { ...prev, physical: parseInt(e.target.value) || 0 }
-                        : prev
+                        : prev,
                     )
                   }
                   className="bg-white"
@@ -644,7 +664,7 @@ export default function AllInventoryPage() {
                     setEditItem((prev) =>
                       prev
                         ? { ...prev, reserved: parseInt(e.target.value) || 0 }
-                        : prev
+                        : prev,
                     )
                   }
                   className="bg-white"
@@ -659,7 +679,7 @@ export default function AllInventoryPage() {
                     setEditItem((prev) =>
                       prev
                         ? { ...prev, available: parseInt(e.target.value) || 0 }
-                        : prev
+                        : prev,
                     )
                   }
                   className="bg-white"
@@ -675,7 +695,7 @@ export default function AllInventoryPage() {
                   setEditItem((prev) =>
                     prev
                       ? { ...prev, status: val as "Active" | "Inactive" }
-                      : prev
+                      : prev,
                   )
                 }
               >

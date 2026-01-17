@@ -18,7 +18,11 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Plus, Upload, Edit, Trash2, Package } from "lucide-react";
-import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageLayout";
+import {
+  PageContainer,
+  PageHeader,
+  EmptyState,
+} from "@/components/layout/PageLayout";
 
 export default function ProductPage() {
   const products = [
@@ -70,7 +74,9 @@ export default function ProductPage() {
       {/* Product List Card */}
       <Card className="shadow-lg border-0 bg-white/80 backdrop-blur-sm">
         <CardHeader className="border-b border-slate-100">
-          <CardTitle className="text-lg font-semibold text-slate-800">Products</CardTitle>
+          <CardTitle className="text-lg font-semibold text-slate-800">
+            Products
+          </CardTitle>
         </CardHeader>
         <CardContent className="p-6">
           {products.length === 0 ? (
@@ -83,13 +89,27 @@ export default function ProductPage() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                  <TableHead className="font-semibold text-slate-600">Image</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Name</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Category</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Suppliers</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Inventory</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                  <TableHead className="font-semibold text-slate-600">Actions</TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Image
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Name
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Category
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Suppliers
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Inventory
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Status
+                  </TableHead>
+                  <TableHead className="font-semibold text-slate-600">
+                    Actions
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -102,32 +122,55 @@ export default function ProductPage() {
                     </TableCell>
                     <TableCell>
                       <div>
-                        <div className="font-medium text-slate-800">{product.name}</div>
-                        <div className="text-sm text-slate-500">{product.variants}</div>
+                        <div className="font-medium text-slate-800">
+                          {product.name}
+                        </div>
+                        <div className="text-sm text-slate-500">
+                          {product.variants}
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary" className="bg-blue-100 text-blue-700 hover:bg-blue-100">
+                      <Badge
+                        variant="secondary"
+                        className="bg-blue-100 text-blue-700 hover:bg-blue-100"
+                      >
                         {product.category}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary" className="bg-purple-100 text-purple-700 hover:bg-purple-100">
+                      <Badge
+                        variant="secondary"
+                        className="bg-purple-100 text-purple-700 hover:bg-purple-100"
+                      >
                         {product.suppliers}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-medium text-slate-800">{product.inventory}</TableCell>
+                    <TableCell className="font-medium text-slate-800">
+                      {product.inventory}
+                    </TableCell>
                     <TableCell>
-                      <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
+                      <Badge
+                        variant="secondary"
+                        className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100"
+                      >
                         {product.status}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-slate-100">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 hover:bg-slate-100"
+                        >
                           <Edit className="w-4 h-4 text-slate-600" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-red-50">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 hover:bg-red-50"
+                        >
                           <Trash2 className="w-4 h-4 text-red-500" />
                         </Button>
                       </div>

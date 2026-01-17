@@ -39,7 +39,11 @@ import { useState, useEffect } from "react";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { adminService, type UserAccount } from "@/services/admin.service";
 import { toast } from "sonner";
-import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageLayout";
+import {
+  PageContainer,
+  PageHeader,
+  EmptyState,
+} from "@/components/layout/PageLayout";
 
 export default function UserAccountsPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -91,14 +95,14 @@ export default function UserAccountsPage() {
         (user) =>
           user.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
           user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.phone?.toLowerCase().includes(searchTerm.toLowerCase())
+          user.phone?.toLowerCase().includes(searchTerm.toLowerCase()),
       );
     }
 
     // Status filter
     if (statusFilter !== "all-status") {
       filtered = filtered.filter(
-        (user) => user.status.toLowerCase() === statusFilter
+        (user) => user.status.toLowerCase() === statusFilter,
       );
     }
 
@@ -106,8 +110,8 @@ export default function UserAccountsPage() {
     if (roleFilter !== "all-role") {
       filtered = filtered.filter((user) =>
         user.roles?.some((role) =>
-          role.toLowerCase().includes(roleFilter.toLowerCase())
-        )
+          role.toLowerCase().includes(roleFilter.toLowerCase()),
+        ),
       );
     }
 
@@ -158,8 +162,8 @@ export default function UserAccountsPage() {
 
   return (
     <PageContainer>
-      <PageHeader 
-        title="User Accounts" 
+      <PageHeader
+        title="User Accounts"
         subtitle="Manage system users and their roles"
         onRefresh={fetchUsers}
       />
@@ -170,7 +174,10 @@ export default function UserAccountsPage() {
           <Plus className="mr-2 w-4 h-4" />
           New User
         </Button>
-        <Button variant="outline" className="border-slate-200 hover:bg-slate-50">
+        <Button
+          variant="outline"
+          className="border-slate-200 hover:bg-slate-50"
+        >
           <Plus className="mr-2 w-4 h-4" />
           Import CSV
         </Button>
@@ -195,7 +202,11 @@ export default function UserAccountsPage() {
               />
             </div>
 
-            <Button variant="outline" size="icon" className="shrink-0 border-slate-200 hover:bg-slate-50">
+            <Button
+              variant="outline"
+              size="icon"
+              className="shrink-0 border-slate-200 hover:bg-slate-50"
+            >
               <Filter className="w-4 h-4" />
             </Button>
 
@@ -227,10 +238,12 @@ export default function UserAccountsPage() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16">
               <Loader2 className="w-10 h-10 animate-spin text-primary" />
-              <span className="mt-3 text-slate-500 font-medium">Loading users...</span>
+              <span className="mt-3 text-slate-500 font-medium">
+                Loading users...
+              </span>
             </div>
           ) : currentUsers.length === 0 ? (
-            <EmptyState 
+            <EmptyState
               icon={<Users className="w-8 h-8 text-slate-400" />}
               title="No users found"
               description="Try adjusting your search or filter criteria"
@@ -240,17 +253,32 @@ export default function UserAccountsPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-slate-100">
-                    <TableHead className="font-semibold text-slate-600">Name/Username</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Phone</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Email</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Role</TableHead>
-                    <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                    <TableHead className="text-center font-semibold text-slate-600">Actions</TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Name/Username
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Phone
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Email
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Role
+                    </TableHead>
+                    <TableHead className="font-semibold text-slate-600">
+                      Status
+                    </TableHead>
+                    <TableHead className="text-center font-semibold text-slate-600">
+                      Actions
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {currentUsers.map((user) => (
-                    <TableRow key={user.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors">
+                    <TableRow
+                      key={user.id}
+                      className="border-slate-50 hover:bg-slate-50/50 transition-colors"
+                    >
                       <TableCell>
                         <div>
                           <div className="font-medium text-slate-800">
@@ -261,8 +289,12 @@ export default function UserAccountsPage() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="text-slate-600">{user.phone || "N/A"}</TableCell>
-                      <TableCell className="text-slate-600">{user.email}</TableCell>
+                      <TableCell className="text-slate-600">
+                        {user.phone || "N/A"}
+                      </TableCell>
+                      <TableCell className="text-slate-600">
+                        {user.email}
+                      </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
                           {user.roles?.map((role, index) => (
@@ -282,7 +314,11 @@ export default function UserAccountsPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center justify-center gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-600 hover:text-primary hover:bg-primary/10">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-slate-600 hover:text-primary hover:bg-primary/10"
+                          >
                             <Edit className="w-4 h-4" />
                           </Button>
                           <Button
@@ -309,52 +345,57 @@ export default function UserAccountsPage() {
 
           {/* Pagination */}
           {filteredUsers.length > 0 && (
-          <div className="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
-            <p className="text-sm text-slate-500">
-              Showing <span className="font-medium">{startIndex + 1}-{Math.min(endIndex, filteredUsers.length)}</span> of <span className="font-medium">{filteredUsers.length}</span> users
-            </p>
-            <Pagination>
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    onClick={() =>
-                      setCurrentPage((prev) => Math.max(1, prev - 1))
-                    }
-                    className={`hover:bg-slate-100 ${
-                      currentPage === 1
-                        ? "pointer-events-none opacity-50"
-                        : "cursor-pointer"
-                    }`}
-                  />
-                </PaginationItem>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                  (page) => (
-                    <PaginationItem key={page}>
-                      <PaginationLink
-                        onClick={() => setCurrentPage(page)}
-                        isActive={currentPage === page}
-                        className={`cursor-pointer ${currentPage === page ? 'bg-primary text-white hover:bg-primary/90' : ''}`}
-                      >
-                        {page}
-                      </PaginationLink>
-                    </PaginationItem>
-                  )
-                )}
-                <PaginationItem>
-                  <PaginationNext
-                    onClick={() =>
-                      setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-                    }
-                    className={`hover:bg-slate-100 ${
-                      currentPage === totalPages
-                        ? "pointer-events-none opacity-50"
-                        : "cursor-pointer"
-                    }`}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          </div>
+            <div className="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
+              <p className="text-sm text-slate-500">
+                Showing{" "}
+                <span className="font-medium">
+                  {startIndex + 1}-{Math.min(endIndex, filteredUsers.length)}
+                </span>{" "}
+                of <span className="font-medium">{filteredUsers.length}</span>{" "}
+                users
+              </p>
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      onClick={() =>
+                        setCurrentPage((prev) => Math.max(1, prev - 1))
+                      }
+                      className={`hover:bg-slate-100 ${
+                        currentPage === 1
+                          ? "pointer-events-none opacity-50"
+                          : "cursor-pointer"
+                      }`}
+                    />
+                  </PaginationItem>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (page) => (
+                      <PaginationItem key={page}>
+                        <PaginationLink
+                          onClick={() => setCurrentPage(page)}
+                          isActive={currentPage === page}
+                          className={`cursor-pointer ${currentPage === page ? "bg-primary text-white hover:bg-primary/90" : ""}`}
+                        >
+                          {page}
+                        </PaginationLink>
+                      </PaginationItem>
+                    ),
+                  )}
+                  <PaginationItem>
+                    <PaginationNext
+                      onClick={() =>
+                        setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                      }
+                      className={`hover:bg-slate-100 ${
+                        currentPage === totalPages
+                          ? "pointer-events-none opacity-50"
+                          : "cursor-pointer"
+                      }`}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            </div>
           )}
         </CardContent>
       </Card>
