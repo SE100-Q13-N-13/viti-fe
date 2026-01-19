@@ -34,13 +34,17 @@ export default function FilterSection({ className }: FilterSectionProps) {
 
   const handlePriceCheck = (idx: number) => {
     setActivePrice((prev) =>
-      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx],
     );
   };
 
   const FilterContent = () => (
     <div className="space-y-6">
-      <Accordion type="multiple" defaultValue={["category", "price"]} className="w-full">
+      <Accordion
+        type="multiple"
+        defaultValue={["category", "price"]}
+        className="w-full"
+      >
         <AccordionItem value="category" className="border-b-0">
           <AccordionTrigger className="hover:no-underline py-3">
             <span className="font-bold text-base uppercase tracking-wide text-gray-900">
@@ -59,11 +63,13 @@ export default function FilterSection({ className }: FilterSectionProps) {
                       "text-left text-sm py-2 px-3 rounded-md transition-all duration-200 flex items-center justify-between group",
                       isActive
                         ? "bg-black text-white font-medium shadow-md"
-                        : "text-gray-600 hover:bg-gray-100 hover:text-black"
+                        : "text-gray-600 hover:bg-gray-100 hover:text-black",
                     )}
                   >
                     <span>{cat}</span>
-                    {isActive && <span className="w-1.5 h-1.5 bg-white rounded-full" />}
+                    {isActive && (
+                      <span className="w-1.5 h-1.5 bg-white rounded-full" />
+                    )}
                   </button>
                 );
               })}
@@ -98,7 +104,7 @@ export default function FilterSection({ className }: FilterSectionProps) {
                       "text-sm cursor-pointer flex-1",
                       activePrice.includes(idx)
                         ? "text-black font-medium"
-                        : "text-gray-600 font-normal"
+                        : "text-gray-600 font-normal",
                     )}
                   >
                     {price}
@@ -110,7 +116,10 @@ export default function FilterSection({ className }: FilterSectionProps) {
         </AccordionItem>
       </Accordion>
 
-      <Button variant="outline" className="w-full border-dashed border-gray-400 hover:border-black hover:bg-gray-50">
+      <Button
+        variant="outline"
+        className="w-full border-dashed border-gray-400 hover:border-black hover:bg-gray-50"
+      >
         Reset Filter
       </Button>
     </div>
@@ -121,21 +130,27 @@ export default function FilterSection({ className }: FilterSectionProps) {
       <div className={cn("lg:hidden mb-6", className)}>
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="outline" className="w-full flex items-center justify-between h-12 border-gray-300 bg-white shadow-sm">
+            <Button
+              variant="outline"
+              className="w-full flex items-center justify-between h-12 border-gray-300 bg-white shadow-sm"
+            >
               <div className="flex items-center gap-2">
-                 <SlidersHorizontal className="w-4 h-4" />
-                 <span className="font-medium">Filter & Sort</span>
+                <SlidersHorizontal className="w-4 h-4" />
+                <span className="font-medium">Filter & Sort</span>
               </div>
               <span className="bg-black text-white text-xs px-2 py-0.5 rounded-full">
                 {activePrice.length}
               </span>
             </Button>
           </SheetTrigger>
-          
-          <SheetContent side="left" className="w-[300px] overflow-y-auto bg-white z-[100] p-4">
+
+          <SheetContent
+            side="left"
+            className="w-[300px] overflow-y-auto bg-white z-[100] p-4"
+          >
             <SheetHeader className="mb-6 text-left">
               <SheetTitle className="text-xl font-bold flex items-center gap-2">
-                 <Filter className="w-5 h-5" /> Filters
+                <Filter className="w-5 h-5" /> Filters
               </SheetTitle>
             </SheetHeader>
             <FilterContent />
@@ -145,7 +160,6 @@ export default function FilterSection({ className }: FilterSectionProps) {
 
       <div className={cn("hidden lg:block w-[280px] shrink-0", className)}>
         <div className="sticky top-24 bg-white border border-gray-200 rounded-xl p-6 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-          
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2 text-gray-900 font-bold text-lg">
               <SlidersHorizontal className="w-5 h-5" />
@@ -157,7 +171,7 @@ export default function FilterSection({ className }: FilterSectionProps) {
           </div>
 
           <Separator className="mb-4 mt-2" />
-          
+
           <FilterContent />
         </div>
       </div>

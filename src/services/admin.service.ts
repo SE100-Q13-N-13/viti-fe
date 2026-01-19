@@ -47,13 +47,25 @@ export const adminService = {
   createEmployee: async (data: CreateEmployeeRequest) => {
     return axiosClient.post<unknown, ApiResponse<void>>(
       "/admin/create-employee",
-      data
+      data,
     );
   },
 
-  // Get all users (for admin)
-  getAllUsers: async () => {
-    return axiosClient.get<unknown, ApiResponse<UserAccount[]>>("/admin/users");
+  // Get all users (for admin) with filters
+  getAllUsers: async (params?: { role?: string; status?: string }) => {
+    const queryParams: any = {};
+
+    if (params?.role && params.role !== "all-roles") {
+      queryParams.role = params.role.toUpperCase();
+    }
+    if (params?.status && params.status !== "all-status") {
+      queryParams.status = params.status.toUpperCase();
+    }
+
+    return axiosClient.get<unknown, ApiResponse<UserAccount[]>>(
+      "/admin/users",
+      { params: queryParams },
+    );
   },
 
   // Get all roles
@@ -64,7 +76,7 @@ export const adminService = {
   // Delete user
   deleteUser: async (userId: string) => {
     return axiosClient.delete<unknown, ApiResponse<void>>(
-      `/admin/users/${userId}`
+      `/admin/users/${userId}`,
     );
   },
 };

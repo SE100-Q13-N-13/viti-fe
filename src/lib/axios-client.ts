@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/api"; 
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
 
 const axiosClient = axios.create({
   baseURL: BASE_URL,
@@ -19,7 +19,7 @@ axiosClient.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error);
-  }
+  },
 );
 
 axiosClient.interceptors.response.use(
@@ -28,13 +28,16 @@ axiosClient.interceptors.response.use(
   },
   (error) => {
     const status = error.response ? error.response.status : null;
-    
-    if (status === 401 || status === 403) {
+
+    // Only redirect on 401 (unauthorized/expired token)
+    // 403 (forbidden) means user is authenticated but lacks permission
+    // We should not redirect on 403, just let the calling code handle it
+    if (status === 401) {
       localStorage.clear();
       window.location.href = "/sign-in";
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 export default axiosClient;

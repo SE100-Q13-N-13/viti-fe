@@ -188,17 +188,20 @@ export default function PromotionListPage() {
     fetchPromotions();
   }, []);
 
-  // Filter promotions
+  // Filter promotions (client-side)
   const filteredPromotions = promotions.filter((promo) => {
     const matchesSearch =
       promo.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       promo.code.toLowerCase().includes(searchQuery.toLowerCase());
+
     const matchesStatus =
       statusFilter === "all-status" ||
       promo.status.toLowerCase() === statusFilter.toLowerCase();
+
     const matchesType =
       typeFilter === "all-type" ||
       promo.type.toLowerCase() === typeFilter.toLowerCase();
+
     return matchesSearch && matchesStatus && matchesType;
   });
 

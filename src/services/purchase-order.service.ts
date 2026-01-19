@@ -67,23 +67,40 @@ export interface ReceiveGoodsRequest {
 
 export const purchaseOrderService = {
   // Get all purchase orders
-  getAllPurchaseOrders: async () => {
+  getAllPurchaseOrders: async (params?: {
+    supplierId?: string;
+    status?: string;
+  }) => {
+    const queryParams: Record<string, string> = {};
+
+    if (params?.supplierId && params.supplierId !== "all-suppliers") {
+      queryParams.supplierId = params.supplierId;
+    }
+    if (params?.status && params.status !== "all-status") {
+      queryParams.status = params.status.toUpperCase();
+    }
+
+    // Only add params if there are any filters
+    const config =
+      Object.keys(queryParams).length > 0 ? { params: queryParams } : {};
+
     return axiosClient.get<any, ApiResponse<PurchaseOrderResponse[]>>(
-      "/purchase-orders"
+      "/purchase-orders",
+      config,
     );
   },
 
   // Get purchase order by ID
   getPurchaseOrderById: async (id: string) => {
     return axiosClient.get<any, ApiResponse<PurchaseOrderResponse>>(
-      `/purchase-orders/${id}`
+      `/purchase-orders/${id}`,
     );
   },
 
   // Get purchase orders by supplier ID
   getPurchaseOrdersBySupplierId: async (supplierId: string) => {
     return axiosClient.get<any, ApiResponse<PurchaseOrderResponse[]>>(
-      `/purchase-orders/supplier/${supplierId}`
+      `/purchase-orders/supplier/${supplierId}`,
     );
   },
 
@@ -91,7 +108,7 @@ export const purchaseOrderService = {
   createPurchaseOrder: async (data: PurchaseOrderRequest) => {
     return axiosClient.post<any, ApiResponse<PurchaseOrderResponse>>(
       "/purchase-orders",
-      data
+      data,
     );
   },
 
@@ -99,14 +116,14 @@ export const purchaseOrderService = {
   receiveGoods: async (id: string, data: ReceiveGoodsRequest) => {
     return axiosClient.post<any, ApiResponse<PurchaseOrderResponse>>(
       `/purchase-orders/${id}/receive`,
-      data
+      data,
     );
   },
 
   // Close purchase order (RECEIVED -> CLOSED)
   closePurchaseOrder: async (id: string) => {
     return axiosClient.put<any, ApiResponse<PurchaseOrderResponse>>(
-      `/purchase-orders/${id}/close`
+      `/purchase-orders/${id}/close`,
     );
   },
 
