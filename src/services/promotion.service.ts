@@ -96,16 +96,26 @@ export const promotionService = {
   // ========================================
 
   // Get all promotions (Admin)
-  getAllPromotions: async () => {
+  getAllPromotions: async (params?: { status?: string; type?: string }) => {
+    const queryParams: any = {};
+
+    if (params?.status && params.status !== "all-status") {
+      queryParams.status = params.status.toUpperCase();
+    }
+    if (params?.type && params.type !== "all-type") {
+      queryParams.type = params.type.toUpperCase();
+    }
+
     return axiosClient.get<any, ApiResponse<PromotionResponse[]>>(
-      "/admin/promotions"
+      "/admin/promotions",
+      { params: queryParams },
     );
   },
 
   // Get promotion by ID (Admin)
   getPromotionById: async (id: string) => {
     return axiosClient.get<any, ApiResponse<PromotionResponse>>(
-      `/admin/promotions/${id}`
+      `/admin/promotions/${id}`,
     );
   },
 
@@ -113,7 +123,7 @@ export const promotionService = {
   createPromotion: async (data: PromotionRequest) => {
     return axiosClient.post<any, ApiResponse<PromotionResponse>>(
       "/admin/promotions",
-      data
+      data,
     );
   },
 
@@ -121,35 +131,35 @@ export const promotionService = {
   updatePromotion: async (id: string, data: PromotionRequest) => {
     return axiosClient.put<any, ApiResponse<PromotionResponse>>(
       `/admin/promotions/${id}`,
-      data
+      data,
     );
   },
 
   // Delete promotion (Admin)
   deletePromotion: async (id: string) => {
     return axiosClient.delete<any, ApiResponse<void>>(
-      `/admin/promotions/${id}`
+      `/admin/promotions/${id}`,
     );
   },
 
   // Toggle promotion status (Admin)
   togglePromotionStatus: async (id: string) => {
     return axiosClient.patch<any, ApiResponse<PromotionResponse>>(
-      `/admin/promotions/${id}/toggle`
+      `/admin/promotions/${id}/toggle`,
     );
   },
 
   // Get promotion usage report (Admin)
   getPromotionUsageReport: async (id: string) => {
     return axiosClient.get<any, ApiResponse<PromotionUsageReportResponse>>(
-      `/admin/promotions/${id}/report`
+      `/admin/promotions/${id}/report`,
     );
   },
 
   // Get top promotions by usage (Admin)
   getTopPromotions: async (limit: number = 10) => {
     return axiosClient.get<any, ApiResponse<PromotionUsageReportResponse[]>>(
-      `/admin/promotions/top?limit=${limit}`
+      `/admin/promotions/top?limit=${limit}`,
     );
   },
 
@@ -160,14 +170,14 @@ export const promotionService = {
   // Get all active promotions (Public)
   getActivePromotions: async () => {
     return axiosClient.get<any, ApiResponse<PromotionResponse[]>>(
-      "/promotions"
+      "/promotions",
     );
   },
 
   // Get promotion detail (Public)
   getPromotionDetail: async (id: string) => {
     return axiosClient.get<any, ApiResponse<PromotionResponse>>(
-      `/promotions/${id}`
+      `/promotions/${id}`,
     );
   },
 
@@ -175,7 +185,7 @@ export const promotionService = {
   calculateCartDiscount: async (data: ApplyPromotionCodeRequest) => {
     return axiosClient.post<any, ApiResponse<CartDiscountCalculationResponse>>(
       "/promotions/calculate-discount",
-      data
+      data,
     );
   },
 
@@ -183,7 +193,7 @@ export const promotionService = {
   applyPromotionCode: async (data: ApplyPromotionCodeRequest) => {
     return axiosClient.post<any, ApiResponse<CartDiscountCalculationResponse>>(
       "/promotions/apply-code",
-      data
+      data,
     );
   },
 
@@ -191,7 +201,7 @@ export const promotionService = {
   removePromotionCode: async (data: ApplyPromotionCodeRequest) => {
     return axiosClient.post<any, ApiResponse<CartDiscountCalculationResponse>>(
       "/promotions/remove-code",
-      data
+      data,
     );
   },
 
@@ -203,14 +213,14 @@ export const promotionService = {
   validatePromotionCode: async (code: string) => {
     return axiosClient.post<any, ApiResponse<PromotionResponse>>(
       "/employee/promotions/validate",
-      { code }
+      { code },
     );
   },
 
   // Get active promotions for employees
   getEmployeePromotions: async () => {
     return axiosClient.get<any, ApiResponse<PromotionResponse[]>>(
-      "/employee/promotions"
+      "/employee/promotions",
     );
   },
 };

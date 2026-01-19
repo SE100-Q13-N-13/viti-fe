@@ -27,7 +27,7 @@ export const inventoryService = {
   // Get inventory by product variant ID
   getInventoryByVariantId: async (productVariantId: string) => {
     return axiosClient.get<any, ApiResponse<InventoryResponse>>(
-      `/inventory/variant/${productVariantId}`
+      `/inventory/variant/${productVariantId}`,
     );
   },
 
@@ -36,14 +36,14 @@ export const inventoryService = {
     const params = status ? { status } : {};
     return axiosClient.get<any, ApiResponse<any[]>>(
       `/inventory/variant/${productVariantId}/serials`,
-      { params }
+      { params },
     );
   },
 
   // Get serials by status
   getSerialsByStatus: async (status: string) => {
     return axiosClient.get<any, ApiResponse<any[]>>(
-      `/inventory/serials/status/${status}`
+      `/inventory/serials/status/${status}`,
     );
   },
 
@@ -51,7 +51,23 @@ export const inventoryService = {
   updateSerialStatus: async (serialNumber: string, status: string) => {
     return axiosClient.put<any, ApiResponse<any>>(
       `/inventory/serials/${serialNumber}/status`,
-      { status }
+      { status },
+    );
+  },
+
+  // Create stock adjustment
+  createStockAdjustment: async (data: {
+    reason: string;
+    items: Array<{
+      productVariantId: string;
+      type: string;
+      quantity: number;
+      reason: string;
+    }>;
+  }) => {
+    return axiosClient.post<any, ApiResponse<any>>(
+      "/v1/inventory-adjustments",
+      data,
     );
   },
 };
