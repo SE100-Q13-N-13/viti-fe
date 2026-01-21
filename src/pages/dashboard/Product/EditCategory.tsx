@@ -79,8 +79,8 @@ export default function EditCategoryDialog({
       const response = await categoryService.getAllCategories();
       if (response.data) {
         // Handle both direct array and paginated response
-        const categoriesData = Array.isArray(response.data) 
-          ? response.data 
+        const categoriesData = Array.isArray(response.data)
+          ? response.data
           : (response.data as any)?.content || [];
         setAllCategories(categoriesData);
       }
@@ -125,7 +125,7 @@ export default function EditCategoryDialog({
       await categoryService.updateCategory(
         categoryId,
         categoryData,
-        imageFile || undefined
+        imageFile || undefined,
       );
       toast.success("Category updated successfully");
 

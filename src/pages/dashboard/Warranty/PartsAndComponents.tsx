@@ -72,8 +72,8 @@ export default function PartsAndComponentsPage() {
 
       if (res.statusCode === 200 && res.data) {
         // Handle both direct array and paginated response
-        const partsData = Array.isArray(res.data) 
-          ? res.data 
+        const partsData = Array.isArray(res.data)
+          ? res.data
           : (res.data as any)?.content || [];
         setParts(partsData);
       }

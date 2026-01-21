@@ -55,19 +55,21 @@ export default function InventoryOverviewPage() {
 
       if (inventoryRes.statusCode === 200) {
         // Handle both direct array and paginated response
-        const inventoryData = Array.isArray(inventoryRes.data) 
-          ? inventoryRes.data 
+        const inventoryData = Array.isArray(inventoryRes.data)
+          ? inventoryRes.data
           : (inventoryRes.data as any)?.content || [];
 
         // Filter low stock items
         const lowStock = inventoryData.filter(
-          (item: InventoryResponse) => item.quantityAvailable <= item.minThreshold,
+          (item: InventoryResponse) =>
+            item.quantityAvailable <= item.minThreshold,
         );
         setLowStockProducts(lowStock);
 
         // Calculate total stock value (simplified)
         const total = inventoryData.reduce(
-          (sum: number, item: InventoryResponse) => sum + item.quantityAvailable,
+          (sum: number, item: InventoryResponse) =>
+            sum + item.quantityAvailable,
           0,
         );
         setTotalStockValue(total);
@@ -75,8 +77,8 @@ export default function InventoryOverviewPage() {
 
       if (partsRes.statusCode === 200) {
         // Handle both direct array and paginated response
-        const partsData = Array.isArray(partsRes.data) 
-          ? partsRes.data 
+        const partsData = Array.isArray(partsRes.data)
+          ? partsRes.data
           : (partsRes.data as any)?.content || [];
         setLowStockParts(partsData);
       }

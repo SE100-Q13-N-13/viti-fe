@@ -64,8 +64,8 @@ export default function CustomerTierPage() {
       const res = await customerTierService.getAllTiers();
       if (res.statusCode === 200 && res.data) {
         // Handle both direct array and paginated response
-        const tiersData = Array.isArray(res.data) 
-          ? res.data 
+        const tiersData = Array.isArray(res.data)
+          ? res.data
           : (res.data as any)?.content || [];
         setTiers(tiersData);
       }

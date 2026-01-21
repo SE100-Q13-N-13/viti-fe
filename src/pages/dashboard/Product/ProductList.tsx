@@ -66,7 +66,7 @@ export default function ProductListPage() {
       const response = await productService.getAllProducts();
       // response.data is ProductPageResponse, extract content array
       const productList = response.data?.content || [];
-      
+
       setAllProducts(productList);
 
       // Filter products by category if category filter is provided

@@ -50,7 +50,7 @@ export default function CategoriesPage() {
   const [isEditCategoryOpen, setIsEditCategoryOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
-    null
+    null,
   );
   const [categories, setCategories] = useState<Category[]>([]);
   const [apiCategories, setApiCategories] = useState<any[]>([]);
@@ -66,20 +66,22 @@ export default function CategoriesPage() {
       const response = await categoryService.getAllCategories();
       if (response.data) {
         // Handle both direct array and paginated response
-        const categoriesData = Array.isArray(response.data) 
-          ? response.data 
+        const categoriesData = Array.isArray(response.data)
+          ? response.data
           : (response.data as any)?.content || [];
         setApiCategories(categoriesData);
         // Convert API categories to display format and store full API data
-        const displayCategories: Category[] = categoriesData.map((cat: any) => ({
-          id: parseInt(cat.id.slice(0, 8), 16), // Use first 8 chars of UUID as number
-          name: cat.name,
-          description: cat.description || "No description",
-          parent: cat.parentName || "",
-          productCount: 0, // TODO: Get actual product count from API
-          status: "Active" as const,
-          image: cat.imageUrl,
-        }));
+        const displayCategories: Category[] = categoriesData.map(
+          (cat: any) => ({
+            id: parseInt(cat.id.slice(0, 8), 16), // Use first 8 chars of UUID as number
+            name: cat.name,
+            description: cat.description || "No description",
+            parent: cat.parentName || "",
+            productCount: 0, // TODO: Get actual product count from API
+            status: "Active" as const,
+            image: cat.imageUrl,
+          }),
+        );
         setCategories(displayCategories);
       }
     } catch (error: unknown) {
@@ -112,7 +114,7 @@ export default function CategoriesPage() {
       // Find the original API category to get the UUID
       const response = await categoryService.getAllCategories();
       const apiCategory = response.data?.find(
-        (cat) => cat.name === selectedCategory.name
+        (cat) => cat.name === selectedCategory.name,
       );
 
       if (apiCategory) {
@@ -226,8 +228,8 @@ export default function CategoriesPage() {
                           onClick={() =>
                             navigate(
                               `/product?category=${encodeURIComponent(
-                                category.name
-                              )}`
+                                category.name,
+                              )}`,
                             )
                           }
                           className="font-medium text-indigo-900 hover:underline cursor-pointer"

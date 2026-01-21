@@ -63,8 +63,8 @@ export default function CategoryEditPage() {
       const response = await categoryService.getAllCategories();
       if (response.data) {
         // Handle both direct array and paginated response
-        const categoriesData = Array.isArray(response.data) 
-          ? response.data 
+        const categoriesData = Array.isArray(response.data)
+          ? response.data
           : (response.data as any)?.content || [];
         // Filter out current category to avoid circular reference
         setCategories(categoriesData.filter((cat: any) => cat.id !== id));
@@ -89,7 +89,7 @@ export default function CategoryEditPage() {
           description: formData.description || undefined,
           parentId: formData.parentId || undefined,
         },
-        imageFile || undefined
+        imageFile || undefined,
       );
       toast.success("Category updated successfully");
       navigate("/category");

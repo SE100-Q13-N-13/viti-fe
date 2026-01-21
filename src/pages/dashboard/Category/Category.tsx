@@ -76,8 +76,8 @@ export default function CategoryPage() {
       const response = await categoryService.getAllCategories();
       if (response.data) {
         // Handle both direct array and paginated response
-        const categoriesData = Array.isArray(response.data) 
-          ? response.data 
+        const categoriesData = Array.isArray(response.data)
+          ? response.data
           : (response.data as any)?.content || [];
         setCategories(categoriesData);
       }

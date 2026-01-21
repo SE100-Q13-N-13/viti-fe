@@ -75,8 +75,8 @@ export default function UserAccountsPage() {
       const response = await adminService.getAllUsers();
       if (response.data) {
         // Handle both direct array and paginated response
-        const usersData = Array.isArray(response.data) 
-          ? response.data 
+        const usersData = Array.isArray(response.data)
+          ? response.data
           : (response.data as any)?.content || [];
         setUserAccounts(usersData);
         setFilteredUsers(usersData);

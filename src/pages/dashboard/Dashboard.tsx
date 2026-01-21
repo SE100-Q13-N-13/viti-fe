@@ -148,8 +148,8 @@ export default function DashboardPage() {
         const inventoryResponse = await dashboardService.getLowStockItems();
         if (inventoryResponse.data) {
           // Handle both direct array and paginated response
-          const inventoryData = Array.isArray(inventoryResponse.data) 
-            ? inventoryResponse.data 
+          const inventoryData = Array.isArray(inventoryResponse.data)
+            ? inventoryResponse.data
             : (inventoryResponse.data as any)?.content || [];
           const lowStock = inventoryData
             .filter(
@@ -170,7 +170,9 @@ export default function DashboardPage() {
         const ordersResponse = await dashboardService.getRecentOrders();
         if (ordersResponse.data) {
           // Handle both direct array and paginated response
-          const ordersData = ordersResponse.data?.content || (Array.isArray(ordersResponse.data) ? ordersResponse.data : []);
+          const ordersData =
+            ordersResponse.data?.content ||
+            (Array.isArray(ordersResponse.data) ? ordersResponse.data : []);
           // Filter pending orders
           const pending = ordersData
             .filter((order: OrderResponse) => order.status === "PENDING")
@@ -218,8 +220,8 @@ export default function DashboardPage() {
         const ticketsResponse = await warrantyService.getAllTickets();
         if (ticketsResponse.data) {
           // Handle both direct array and paginated response
-          const ticketsData = Array.isArray(ticketsResponse.data) 
-            ? ticketsResponse.data 
+          const ticketsData = Array.isArray(ticketsResponse.data)
+            ? ticketsResponse.data
             : (ticketsResponse.data as any)?.content || [];
           const tickets = ticketsData
             .slice(0, 5)

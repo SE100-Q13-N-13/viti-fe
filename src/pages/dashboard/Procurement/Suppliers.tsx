@@ -104,8 +104,8 @@ export default function SuppliersPage() {
     try {
       const response = await supplierService.getAllSuppliers();
       // Handle both direct array and paginated response
-      const suppliersData = Array.isArray(response.data) 
-        ? response.data 
+      const suppliersData = Array.isArray(response.data)
+        ? response.data
         : (response.data as any)?.content || [];
       const transformedData = suppliersData.map(transformSupplier);
       setSuppliers(transformedData);

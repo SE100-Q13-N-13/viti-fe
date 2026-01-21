@@ -150,8 +150,8 @@ export default function PurchaseOrdersPage() {
     try {
       const response = await purchaseOrderService.getAllPurchaseOrders();
       // Handle both direct array and paginated response
-      const purchaseOrdersData = Array.isArray(response.data) 
-        ? response.data 
+      const purchaseOrdersData = Array.isArray(response.data)
+        ? response.data
         : (response.data as any)?.content || [];
       const transformedData = purchaseOrdersData.map(transformPurchaseOrder);
       setPurchaseOrders(transformedData);
@@ -180,8 +180,8 @@ export default function PurchaseOrdersPage() {
     try {
       const response = await supplierService.getAllSuppliers();
       // Handle both direct array and paginated response
-      const suppliersData = Array.isArray(response.data) 
-        ? response.data 
+      const suppliersData = Array.isArray(response.data)
+        ? response.data
         : (response.data as any)?.content || [];
       setSuppliers(suppliersData);
     } catch (err) {

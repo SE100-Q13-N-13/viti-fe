@@ -64,8 +64,8 @@ export default function TransactionsPage() {
       const response = await purchaseOrderService.getAllPurchaseOrders();
 
       // Handle both direct array and paginated response
-      const purchaseOrders = Array.isArray(response.data) 
-        ? response.data 
+      const purchaseOrders = Array.isArray(response.data)
+        ? response.data
         : (response.data as any)?.content || [];
 
       // Transform Purchase Orders to transactions (only RECEIVED orders create stock transactions)

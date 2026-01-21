@@ -75,8 +75,8 @@ export default function NewProductDialog({
       const response = await categoryService.getAllCategories();
       if (response.data) {
         // Handle both direct array and paginated response
-        const categoriesData = Array.isArray(response.data) 
-          ? response.data 
+        const categoriesData = Array.isArray(response.data)
+          ? response.data
           : (response.data as any)?.content || [];
         setCategories(categoriesData);
       }
@@ -107,7 +107,7 @@ export default function NewProductDialog({
             : undefined,
           commonSpecs: formData.commonSpecs || undefined,
         },
-        imageFile || undefined
+        imageFile || undefined,
       );
 
       if (response.data) {

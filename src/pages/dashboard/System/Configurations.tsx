@@ -52,8 +52,8 @@ export default function ConfigurationsPage() {
       const response = await systemConfigService.getAllConfigs();
       if (response.statusCode === 200) {
         // Handle both direct array and paginated response
-        const configsData = Array.isArray(response.data) 
-          ? response.data 
+        const configsData = Array.isArray(response.data)
+          ? response.data
           : (response.data as any)?.content || [];
         setConfigurations(configsData);
       }

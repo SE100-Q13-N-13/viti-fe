@@ -56,8 +56,8 @@ export default function RolesPermissionsPage() {
 
       if (response.statusCode === 200 && response.data) {
         // Handle both direct array and paginated response
-        const rolesData = Array.isArray(response.data) 
-          ? response.data 
+        const rolesData = Array.isArray(response.data)
+          ? response.data
           : (response.data as any)?.content || [];
         setRoles(rolesData);
         // Initialize permissions for each role

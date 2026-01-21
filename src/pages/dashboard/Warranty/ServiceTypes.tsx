@@ -61,8 +61,8 @@ export default function ServiceTypesPage() {
       const res = await repairService.getAllServices();
       if (res.statusCode === 200 && res.data) {
         // Handle both direct array and paginated response
-        const servicesData = Array.isArray(res.data) 
-          ? res.data 
+        const servicesData = Array.isArray(res.data)
+          ? res.data
           : (res.data as any)?.content || [];
         setServices(servicesData);
       }
