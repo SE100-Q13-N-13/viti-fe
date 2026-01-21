@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Truck, Loader2, MapPin, Plus, Wallet, CreditCard, Tag, X, Ticket } from "lucide-react";
+import { Truck, Loader2, MapPin, Plus, Wallet, Tag, X, Ticket } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -224,10 +224,6 @@ export default function CheckoutStep({ onNext, onOrderSuccess }: CheckoutStepPro
                         <div className={cn("flex items-center justify-between border rounded-lg px-4 py-4 cursor-pointer", paymentMethod === 'cod' && "border-black bg-gray-50")}>
                             <div className="flex items-center space-x-3"><RadioGroupItem value="cod" id="cod" /><Label htmlFor="cod" className="cursor-pointer font-medium">Cash on Delivery (COD)</Label></div>
                             <Truck className="w-5 h-5 text-gray-400" />
-                        </div>
-                        <div className={cn("flex items-center justify-between border rounded-lg px-4 py-4 cursor-pointer", paymentMethod === 'banking' && "border-black bg-gray-50")}>
-                            <div className="flex items-center space-x-3"><RadioGroupItem value="banking" id="banking" /><Label htmlFor="banking" className="cursor-pointer font-medium">Internet Banking / QR Code</Label></div>
-                            <CreditCard className="w-5 h-5 text-gray-400" />
                         </div>
                     </RadioGroup>
                 </div>

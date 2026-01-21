@@ -23,6 +23,10 @@ export const userService = {
     return axiosClient.post<any, ApiResponse<UserAddress>>("/users/addresses", data);
   },
 
+  updateAddress: async (addressId: string, data: Partial<CreateAddressRequest>) => {
+    return axiosClient.put<any, ApiResponse<UserAddress>>(`/users/addresses/${addressId}`, data);
+  },
+
   deleteAddress: async (addressId: string) => {
     return axiosClient.delete<any, ApiResponse<null>>(`/users/addresses/${addressId}`);
   },
