@@ -84,8 +84,6 @@ export default function AddressTab() {
                       </div>
                       <div className="text-sm text-gray-600 space-y-1 mt-2">
                           <p className="font-medium text-black">{addr.detailAddress}</p>
-                          {addr.postalCode && <p className="text-xs text-gray-400">Postal: {addr.postalCode}</p>}
-                          <p className="text-xs text-gray-500">{addr.communeName}, {addr.provinceName}</p>
                       </div>
                   </div>
                   
