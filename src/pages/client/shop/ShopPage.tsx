@@ -4,6 +4,7 @@ import Banner from "@/components/common/banner/Banner"
 import SubscribeSection from "@/components/common/subscribe/SubscribeSection";
 import ProductCard from "@/components/common/product/ProductCard";
 import FilterSection from "@/components/common/filter/FilterSection";
+import type { FilterParams } from "@/components/common/filter/FilterSection.types";
 import { productService } from "@/services/product.service";
 import type { Product } from "@/types/product.types";
 import { Link } from "react-router";
@@ -24,11 +25,26 @@ export default function ShopPage() {
     const [totalPages, setTotalPages] = useState(0);
     const pageSize = 12;
 
+    // State lưu bộ lọc hiện tại
+    const [filters, setFilters] = useState<FilterParams>({});
+
+    // Hàm xử lý khi thay đổi bộ lọc từ FilterSection
+    const handleFilterChange = (newFilters: FilterParams) => {
+        setFilters(newFilters);
+        setCurrentPage(0); // Reset về trang đầu tiên khi lọc
+    };
+
     useEffect(() => {
         const fetchProducts = async () => {
             setIsLoading(true);
             try {
-                const res = await productService.getAllProducts(currentPage, pageSize);
+                // Gọi API với cả phân trang và bộ lọc
+                const res = await productService.getAllProducts({
+                    page: currentPage,
+                    size: pageSize,
+                    ...filters // Spread các tham số lọc (categoryId, minPrice, maxPrice)
+                });
+
                 if (res.statusCode === 200 && res.data) {
                     setProducts(res.data.content);
                     setTotalPages(res.data.totalPages);
@@ -40,7 +56,7 @@ export default function ShopPage() {
             }
         };
         fetchProducts();
-    }, [currentPage]);
+    }, [currentPage, filters]); // Chạy lại khi trang hoặc bộ lọc thay đổi
 
     const handlePageChange = (newPage: number) => {
         if (newPage >= 0 && newPage < totalPages) {
@@ -53,7 +69,9 @@ export default function ShopPage() {
         <div className="bg-white min-h-screen">
             <Banner />
             <div className="max-w-7xl mx-auto px-6 flex flex-col lg:flex-row py-8 gap-8">
-                <FilterSection />
+                
+                {/* Truyền callback handleFilterChange xuống FilterSection */}
+                <FilterSection onFilterChange={handleFilterChange} />
 
                 <div className="flex-1 mt-8 lg:mt-0">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 pb-4">
@@ -88,32 +106,38 @@ export default function ShopPage() {
                         </div>
                     ) : (
                         <>
-                            <div className={`grid gap-x-6 gap-y-10 transition-all duration-300 ease-in-out
-                                ${gridCols === 4 ? "grid-cols-2 md:grid-cols-3 lg:grid-cols-4" : ""}
-                                ${gridCols === 3 ? "grid-cols-2 md:grid-cols-3" : ""}
-                                ${gridCols === 2 ? "grid-cols-2" : ""}
-                                ${gridCols === 1 ? "grid-cols-1" : ""}
-                            `}>
-                                {products.map((product) => {
-                                    const firstVariant = product.variants?.[0];
-                                    const displayPrice = product.variants?.[0]?.sellingPrice || 0;
-                                    return (
-                                        <div key={product.id} className={gridCols === 1 ? "flex gap-6 items-center border-b pb-4 w-full" : ""}>
-                                            <Link to={`/products/${product.id}`} className="block w-full">
-                                                <ProductCard product={{
-                                                    id: product.id,
-                                                    variantId: firstVariant?.id,
-                                                    name: product.name,
-                                                    price: displayPrice,
-                                                    image: product.imageUrl,
-                                                    rating: 5,
-                                                    isNew: false
-                                                }} />
-                                            </Link>
-                                        </div>
-                                    );
-                                })}
-                            </div>
+                            {products.length === 0 ? (
+                                <div className="text-center py-20 text-gray-500">
+                                    No products found matching your criteria.
+                                </div>
+                            ) : (
+                                <div className={`grid gap-x-6 gap-y-10 transition-all duration-300 ease-in-out
+                                    ${gridCols === 4 ? "grid-cols-2 md:grid-cols-3 lg:grid-cols-4" : ""}
+                                    ${gridCols === 3 ? "grid-cols-2 md:grid-cols-3" : ""}
+                                    ${gridCols === 2 ? "grid-cols-2" : ""}
+                                    ${gridCols === 1 ? "grid-cols-1" : ""}
+                                `}>
+                                    {products.map((product) => {
+                                        const firstVariant = product.variants?.[0];
+                                        const displayPrice = firstVariant?.sellingPrice || 0;
+                                        return (
+                                            <div key={product.id} className={gridCols === 1 ? "flex gap-6 items-center border-b pb-4 w-full" : ""}>
+                                                <Link to={`/products/${product.id}`} className="block w-full">
+                                                    <ProductCard product={{
+                                                        id: product.id,
+                                                        variantId: firstVariant?.id,
+                                                        name: product.name,
+                                                        price: displayPrice,
+                                                        image: product.imageUrl,
+                                                        rating: 5,
+                                                        isNew: false
+                                                    }} />
+                                                </Link>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
 
                             {totalPages > 1 && (
                                 <div className="flex justify-center items-center gap-2 mt-12">
