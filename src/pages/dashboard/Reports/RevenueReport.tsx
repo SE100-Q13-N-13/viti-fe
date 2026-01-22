@@ -57,15 +57,15 @@ const COLORS = ["#4f46e5", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
 
 const formatCurrency = (value: number) => {
   if (value >= 1000000000) {
-    return `${(value / 1000000000).toFixed(2)}B`;
+    return `${(value / 1000000000).toFixed(2)}B đ`;
   }
   if (value >= 1000000) {
-    return `${(value / 1000000).toFixed(2)}M`;
+    return `${(value / 1000000).toFixed(2)}M đ`;
   }
   if (value >= 1000) {
-    return `${(value / 1000).toFixed(1)}K`;
+    return `${(value / 1000).toFixed(1)}K đ`;
   }
-  return value.toLocaleString();
+  return `${value.toLocaleString()}đ`;
 };
 
 const formatFullCurrency = (value: number) => {
