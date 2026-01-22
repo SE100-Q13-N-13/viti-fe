@@ -250,7 +250,7 @@ export default function TopProductsReport() {
                       <div>
                         <div className="text-muted-foreground">Revenue</div>
                         <div className="font-semibold">
-                          ${product.totalRevenue?.toLocaleString() || 0}
+                          {product.totalRevenue?.toLocaleString() || 0}đ
                         </div>
                       </div>
                       <div>
@@ -335,7 +335,7 @@ export default function TopProductsReport() {
                             {product.quantitySold || 0}
                           </TableCell>
                           <TableCell className="text-right font-semibold">
-                            ${product.totalRevenue?.toLocaleString() || 0}
+                            {product.totalRevenue?.toLocaleString() || 0}đ
                           </TableCell>
                         </TableRow>
                       ))
