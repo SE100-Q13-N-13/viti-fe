@@ -63,7 +63,7 @@ export default function ClientProductPage() {
 
   return (
     <div className="bg-white min-h-screen">
-      <Banner />
+      {/* <Banner /> */}
       <div className="max-w-7xl mx-auto px-6 flex flex-col lg:flex-row py-8 gap-8">
         
         <FilterSection onFilterChange={handleFilterChange} />

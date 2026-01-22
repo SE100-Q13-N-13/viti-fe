@@ -22,6 +22,7 @@ interface OrderSummaryProps {
   onRemoveCoupon: () => void;
   onPlaceOrder: () => void;
   isPlacingOrder: boolean;
+  isGuest?: boolean;
 }
 
 export default function OrderSummary({
@@ -39,6 +40,7 @@ export default function OrderSummary({
   onRemoveCoupon,
   onPlaceOrder,
   isPlacingOrder,
+  isGuest = false,
 }: OrderSummaryProps) {
   return (
     <div className="bg-gray-50 border border-gray-200 rounded-xl p-6 lg:p-8 sticky top-24">
@@ -70,67 +72,69 @@ export default function OrderSummary({
       </div>
 
       {/* Coupon Input */}
-      <div className="mb-6 space-y-3">
-        <label className="text-xs font-bold text-gray-500 uppercase block">Coupon Code</label>
-        {discountAmount > 0 ? (
-          <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg p-3 animate-in fade-in zoom-in duration-300">
-            <div className="flex items-center gap-2 text-green-700">
-              <Tag className="w-4 h-4" />
-              <span className="text-sm font-medium">{couponCode}</span>
-            </div>
-            <button onClick={onRemoveCoupon} className="text-green-700 hover:text-green-900 cursor-pointer">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        ) : (
-          <div className="flex gap-2">
-            <Input
-              placeholder="Enter code"
-              value={couponCode}
-              onChange={(e) => onChangeCoupon(e.target.value)}
-              className="bg-white"
-            />
-            <Button variant="outline" onClick={() => onApplyCoupon()} disabled={isApplyingCoupon || !couponCode}>
-              {isApplyingCoupon ? <Loader2 className="w-4 h-4 animate-spin" /> : "Apply"}
-            </Button>
-          </div>
-        )}
-
-        {!discountAmount && availablePromotions.length > 0 && (
-          <div className="mt-4">
-            <p className="text-xs font-semibold text-gray-500 mb-2 flex items-center gap-1">
-              <Ticket className="w-3 h-3" /> Available Vouchers
-            </p>
-            <ScrollArea className="h-[120px] rounded-md border p-2 bg-white">
-              <div className="space-y-2">
-                {isLoadingPromotions ? (
-                  <div className="text-center py-2">
-                    <Loader2 className="w-4 h-4 animate-spin mx-auto text-gray-400" />
-                  </div>
-                ) : (
-                  availablePromotions.map((promo) => (
-                    <div
-                      key={promo.id}
-                      onClick={() => onApplyCoupon(promo.code)}
-                      className="flex items-center justify-between p-2 rounded-md border border-dashed border-gray-200 hover:border-black hover:bg-gray-50 cursor-pointer transition-all group"
-                    >
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-xs font-bold text-gray-900 group-hover:text-black">{promo.code}</span>
-                        <span className="text-[10px] text-gray-500">
-                          {promo.type === "PERCENTAGE" ? `Giảm ${promo.value}%` : `Giảm ${promo.value.toLocaleString()}₫`}
-                        </span>
-                      </div>
-                      <Badge variant="secondary" className="text-[10px] bg-gray-100 group-hover:bg-black group-hover:text-white pointer-events-none">
-                        Apply
-                      </Badge>
-                    </div>
-                  ))
-                )}
+      {!isGuest &&
+        <div className="mb-6 space-y-3">
+          <label className="text-xs font-bold text-gray-500 uppercase block">Coupon Code</label>
+          {discountAmount > 0 ? (
+            <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg p-3 animate-in fade-in zoom-in duration-300">
+              <div className="flex items-center gap-2 text-green-700">
+                <Tag className="w-4 h-4" />
+                <span className="text-sm font-medium">{couponCode}</span>
               </div>
-            </ScrollArea>
-          </div>
-        )}
-      </div>
+              <button onClick={onRemoveCoupon} className="text-green-700 hover:text-green-900 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <Input
+                placeholder="Enter code"
+                value={couponCode}
+                onChange={(e) => onChangeCoupon(e.target.value)}
+                className="bg-white"
+              />
+              <Button variant="outline" onClick={() => onApplyCoupon()} disabled={isApplyingCoupon || !couponCode}>
+                {isApplyingCoupon ? <Loader2 className="w-4 h-4 animate-spin" /> : "Apply"}
+              </Button>
+            </div>
+          )}
+
+          {!discountAmount && availablePromotions.length > 0 && (
+            <div className="mt-4">
+              <p className="text-xs font-semibold text-gray-500 mb-2 flex items-center gap-1">
+                <Ticket className="w-3 h-3" /> Available Vouchers
+              </p>
+              <ScrollArea className="h-[120px] rounded-md border p-2 bg-white">
+                <div className="space-y-2">
+                  {isLoadingPromotions ? (
+                    <div className="text-center py-2">
+                      <Loader2 className="w-4 h-4 animate-spin mx-auto text-gray-400" />
+                    </div>
+                  ) : (
+                    availablePromotions.map((promo) => (
+                      <div
+                        key={promo.id}
+                        onClick={() => onApplyCoupon(promo.code)}
+                        className="flex items-center justify-between p-2 rounded-md border border-dashed border-gray-200 hover:border-black hover:bg-gray-50 cursor-pointer transition-all group"
+                      >
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-xs font-bold text-gray-900 group-hover:text-black">{promo.code}</span>
+                          <span className="text-[10px] text-gray-500">
+                            {promo.type === "PERCENTAGE" ? `Giảm ${promo.value}%` : `Giảm ${promo.value.toLocaleString()}₫`}
+                          </span>
+                        </div>
+                        <Badge variant="secondary" className="text-[10px] bg-gray-100 group-hover:bg-black group-hover:text-white pointer-events-none">
+                          Apply
+                        </Badge>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </ScrollArea>
+            </div>
+          )}
+        </div>
+      }
 
       <Separator className="bg-gray-200 mb-6" />
 

@@ -257,6 +257,7 @@ export default function CheckoutStep({ onNext, onOrderSuccess }: CheckoutStepPro
                     onRemoveCoupon={handleRemoveCoupon}
                     onPlaceOrder={handlePlaceOrder}
                     isPlacingOrder={isLoading}
+                    isGuest={isGuest}
                 />
             </div>
 
