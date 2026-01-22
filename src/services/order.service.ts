@@ -79,11 +79,11 @@ export const orderService = {
       size: params?.size || 100,
       ...(params?.status &&
         params.status !== "all-status" && {
-          status: params.status.toUpperCase(),
+          status: params.status,
         }),
       ...(params?.orderType &&
         params.orderType !== "all-type" && {
-          orderType: params.orderType.toUpperCase().replace("-", "_"),
+          orderType: params.orderType,
         }),
       ...(params?.startDate && { startDate: params.startDate }),
       ...(params?.endDate && { endDate: params.endDate }),
@@ -143,13 +143,20 @@ export const orderService = {
     return axiosClient.delete<any, ApiResponse<void>>(`/orders/${id}`);
   },
 
-  getMyOrders: async (params?: { page?: number; size?: number; sort?: string[] }) => {
-    return axiosClient.get<any, ApiResponse<PageResponse<OrderResponse>>>("/orders/user", {
-      params: {
-        page: params?.page || 0,
-        size: params?.size || 20,
-        sort: params?.sort || ["createdAt,desc"]
-      }
-    });
+  getMyOrders: async (params?: {
+    page?: number;
+    size?: number;
+    sort?: string[];
+  }) => {
+    return axiosClient.get<any, ApiResponse<PageResponse<OrderResponse>>>(
+      "/orders/user",
+      {
+        params: {
+          page: params?.page || 0,
+          size: params?.size || 20,
+          sort: params?.sort || ["createdAt,desc"],
+        },
+      },
+    );
   },
-}
+};

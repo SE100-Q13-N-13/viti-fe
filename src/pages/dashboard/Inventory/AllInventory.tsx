@@ -48,7 +48,9 @@ import {
   FileSpreadsheet,
   ArrowUpDown,
   CalendarIcon,
+  Download,
 } from "lucide-react";
+import { exportService, type ExportColumn } from "@/services/export.service";
 import { format } from "date-fns";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -243,6 +245,36 @@ export default function AllInventoryPage() {
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
+  // Export inventory data to Excel
+  const handleExportExcel = () => {
+    const dataToExport =
+      activeTab === "variants" ? filteredVariants : filteredParts;
+
+    if (dataToExport.length === 0) {
+      toast.warning("No data to export");
+      return;
+    }
+
+    const columns: ExportColumn<InventoryItem>[] = [
+      { key: "sku", header: "SKU" },
+      { key: "name", header: "Product Name" },
+      { key: "category", header: "Category" },
+      { key: "supplier", header: "Supplier" },
+      { key: "physical", header: "Physical Qty" },
+      { key: "reserved", header: "Reserved Qty" },
+      { key: "available", header: "Available Qty" },
+      { key: "status", header: "Status" },
+    ];
+
+    try {
+      exportService.exportToExcel(dataToExport, columns, "inventory_export");
+      toast.success("Inventory data exported successfully!");
+    } catch (error) {
+      console.error("Export error:", error);
+      toast.error("Failed to export inventory data");
+    }
+  };
+
   const handleStockAdjustment = (item: InventoryItem) => {
     setSelectedItem(item);
     setNewQuantity(item.physical);
@@ -412,7 +444,10 @@ export default function AllInventoryPage() {
         onRefresh={fetchInventory}
       />
       <div className="flex flex-wrap items-center justify-end gap-3 mb-4">
-        <Button className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-md">
+        <Button
+          onClick={handleExportExcel}
+          className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-md"
+        >
           <FileSpreadsheet className="w-4 h-4 mr-2" />
           Export Excel
         </Button>

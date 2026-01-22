@@ -35,6 +35,8 @@ import {
   PageHeader,
   EmptyState,
 } from "@/components/layout/PageLayout";
+import { exportService, type ExportColumn } from "@/services/export.service";
+import { toast } from "sonner";
 
 interface Transaction {
   id: string;
@@ -187,6 +189,37 @@ export default function TransactionsPage() {
     return true;
   });
 
+  // Export transactions to Excel
+  const handleExportExcel = () => {
+    if (filteredTransactions.length === 0) {
+      toast.warning("No transactions to export");
+      return;
+    }
+
+    const columns: ExportColumn<Transaction>[] = [
+      { key: "date", header: "Date" },
+      { key: "time", header: "Time" },
+      { key: "type", header: "Transaction Type" },
+      { key: "product", header: "Product" },
+      { key: "quantity", header: "Quantity" },
+      { key: "reference", header: "Reference" },
+      { key: "reasons", header: "Reason" },
+      { key: "note", header: "Note" },
+    ];
+
+    try {
+      exportService.exportToExcel(
+        filteredTransactions,
+        columns,
+        "stock_transactions",
+      );
+      toast.success("Transactions exported successfully!");
+    } catch (error) {
+      console.error("Export error:", error);
+      toast.error("Failed to export transactions");
+    }
+  };
+
   // Get badge color based on transaction type
   const getBadgeColor = (type: string) => {
     switch (type) {
@@ -215,6 +248,7 @@ export default function TransactionsPage() {
 
       <div className="flex items-center justify-end mb-6">
         <Button
+          onClick={handleExportExcel}
           className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg"
           size="sm"
         >
