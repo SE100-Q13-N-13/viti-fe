@@ -30,6 +30,11 @@ import {
   ShoppingCart,
   ChevronRight,
   ChevronLeft,
+  ArrowLeft,
+  CheckCircle,
+  User,
+  CreditCard,
+  Package,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
@@ -102,6 +107,9 @@ export default function POSPage() {
 
   // Cart visibility state
   const [isCartVisible, setIsCartVisible] = useState(true);
+
+  // Confirmation step state
+  const [showConfirmation, setShowConfirmation] = useState(false);
 
   // Fetch products from API
   const fetchProducts = async () => {
@@ -345,8 +353,8 @@ export default function POSPage() {
   // Final total after all discounts
   const total = subtotal - discount;
 
-  // Create order
-  const handleProceed = async () => {
+  // Show confirmation step
+  const handleProceed = () => {
     if (orderItems.length === 0) {
       toast.error("Please add items to cart");
       return;
@@ -363,6 +371,12 @@ export default function POSPage() {
       return;
     }
 
+    // Show confirmation screen
+    setShowConfirmation(true);
+  };
+
+  // Create order after confirmation
+  const handleConfirmOrder = async () => {
     setProcessing(true);
     try {
       const items: OrderItemRequest[] = orderItems.map((item) => ({
@@ -375,8 +389,9 @@ export default function POSPage() {
         customerId: selectedCustomer?.id || undefined,
         guestPhone: selectedCustomer ? undefined : guestPhone,
         items,
-        paymentMethod: paymentMethod as any,
-        promotionCodes: appliedPromotions.map((p) => p.promotionCode),
+        orderType: "OFFLINE",
+        paymentMethod: paymentMethod as "CASH" | "TRANSFER" | "COD",
+        promotionIds: appliedPromotions.map((p) => p.promotionId),
       };
 
       await orderService.createOrder(orderData);
@@ -392,6 +407,7 @@ export default function POSPage() {
       setPaymentMethod("");
       setAppliedPromotions([]);
       setDiscountCalculation(null);
+      setShowConfirmation(false);
 
       // Refresh products
       fetchProducts();
@@ -980,11 +996,8 @@ export default function POSPage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="CASH">Cash</SelectItem>
-                      <SelectItem value="CARD">Card</SelectItem>
-                      <SelectItem value="BANK_TRANSFER">
-                        Bank Transfer
-                      </SelectItem>
-                      <SelectItem value="E_WALLET">E-Wallet</SelectItem>
+                      <SelectItem value="TRANSFER">Bank Transfer</SelectItem>
+                      <SelectItem value="COD">COD</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -995,20 +1008,233 @@ export default function POSPage() {
                   onClick={handleProceed}
                   disabled={processing || orderItems.length === 0}
                 >
-                  {processing ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Processing...
-                    </>
-                  ) : (
-                    "Proceed"
-                  )}
+                  Proceed
                 </Button>
               </div>
             </>
           )}
         </div>
       </div>
+
+      {/* Order Confirmation Modal */}
+      {showConfirmation && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white p-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <CheckCircle className="w-8 h-8" />
+                  <div>
+                    <h2 className="text-xl font-bold">Confirm Order</h2>
+                    <p className="text-indigo-100 text-sm">
+                      Please review the order details before confirming
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-white hover:bg-white/20"
+                  onClick={() => setShowConfirmation(false)}
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="p-6 overflow-y-auto max-h-[60vh]">
+              {/* Customer Info */}
+              <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <User className="w-5 h-5 text-indigo-600" />
+                  <h3 className="font-semibold text-gray-800">
+                    Customer Information
+                  </h3>
+                </div>
+                {selectedCustomer ? (
+                  <div className="space-y-1 text-sm">
+                    <p>
+                      <span className="text-gray-500">Name:</span>{" "}
+                      <span className="font-medium">
+                        {selectedCustomer.fullName}
+                      </span>
+                    </p>
+                    <p>
+                      <span className="text-gray-500">Phone:</span>{" "}
+                      <span className="font-medium">
+                        {selectedCustomer.phone}
+                      </span>
+                    </p>
+                    {selectedCustomer.email && (
+                      <p>
+                        <span className="text-gray-500">Email:</span>{" "}
+                        <span className="font-medium">
+                          {selectedCustomer.email}
+                        </span>
+                      </p>
+                    )}
+                    {selectedCustomer.tier && (
+                      <p>
+                        <span className="text-gray-500">Tier:</span>{" "}
+                        <Badge className="ml-1">
+                          {selectedCustomer.tier.tierName}
+                        </Badge>
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-sm">
+                    <p>
+                      <span className="text-gray-500">Guest Phone:</span>{" "}
+                      <span className="font-medium">{guestPhone}</span>
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Order Items */}
+              <div className="mb-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <Package className="w-5 h-5 text-indigo-600" />
+                  <h3 className="font-semibold text-gray-800">
+                    Order Items ({orderItems.length})
+                  </h3>
+                </div>
+                <div className="border rounded-lg overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-gray-50">
+                        <TableHead>Product</TableHead>
+                        <TableHead className="text-center">Qty</TableHead>
+                        <TableHead className="text-right">Price</TableHead>
+                        <TableHead className="text-right">Total</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {orderItems.map((item) => (
+                        <TableRow key={item.id}>
+                          <TableCell>
+                            <div>
+                              <p className="font-medium text-sm">
+                                {item.product}
+                              </p>
+                              <p className="text-xs text-gray-500">
+                                {item.sku}
+                              </p>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            {item.quantity}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            ${item.price.toLocaleString()}
+                          </TableCell>
+                          <TableCell className="text-right font-medium">
+                            ${(item.price * item.quantity).toLocaleString()}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+
+              {/* Payment Info */}
+              <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <CreditCard className="w-5 h-5 text-indigo-600" />
+                  <h3 className="font-semibold text-gray-800">
+                    Payment Details
+                  </h3>
+                </div>
+                <div className="text-sm space-y-1">
+                  <p>
+                    <span className="text-gray-500">Payment Method:</span>{" "}
+                    <Badge variant="outline" className="ml-1">
+                      {paymentMethod}
+                    </Badge>
+                  </p>
+                  <p>
+                    <span className="text-gray-500">Order Type:</span>{" "}
+                    <Badge variant="outline" className="ml-1">
+                      In-Store (OFFLINE)
+                    </Badge>
+                  </p>
+                </div>
+              </div>
+
+              {/* Summary */}
+              <div className="p-4 bg-indigo-50 rounded-lg border border-indigo-100">
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Subtotal:</span>
+                    <span className="font-medium">
+                      ${subtotal.toLocaleString()}
+                    </span>
+                  </div>
+                  {tierDiscount > 0 && (
+                    <div className="flex justify-between text-sm text-green-600">
+                      <span>
+                        Tier Discount ({selectedCustomer?.tier?.discountRate}%):
+                      </span>
+                      <span>-${tierDiscount.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {promotionDiscount > 0 && (
+                    <div className="flex justify-between text-sm text-green-600">
+                      <span>Promotion Discount:</span>
+                      <span>-${promotionDiscount.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {appliedPromotions.length > 0 && (
+                    <div className="text-xs text-gray-500">
+                      Applied:{" "}
+                      {appliedPromotions.map((p) => p.promotionCode).join(", ")}
+                    </div>
+                  )}
+                  <div className="flex justify-between text-lg font-bold pt-2 border-t border-indigo-200">
+                    <span>Total Amount:</span>
+                    <span className="text-indigo-600">
+                      ${total.toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer Actions */}
+            <div className="p-6 bg-gray-50 border-t flex gap-4">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => setShowConfirmation(false)}
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Edit
+              </Button>
+              <Button
+                className="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800"
+                onClick={handleConfirmOrder}
+                disabled={processing}
+              >
+                {processing ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Creating Order...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle className="w-4 h-4 mr-2" />
+                    Confirm & Create Order
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </PageContainer>
   );
 }
