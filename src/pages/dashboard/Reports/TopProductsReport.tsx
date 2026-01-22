@@ -20,7 +20,10 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Download, Trophy, RefreshCw, FileDown, Loader2 } from "lucide-react";
-import { reportService, type TopProductsReportResponse } from "@/services/report.service";
+import {
+  reportService,
+  type TopProductsReportResponse,
+} from "@/services/report.service";
 import { toast } from "sonner";
 import { PageContainer } from "@/components/layout/PageLayout";
 
@@ -29,9 +32,13 @@ export default function TopProductsReport() {
   const [exporting, setExporting] = useState(false);
   const [report, setReport] = useState<TopProductsReportResponse | null>(null);
   const [startDate, setStartDate] = useState(
-    new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split("T")[0]
+    new Date(new Date().setDate(new Date().getDate() - 30))
+      .toISOString()
+      .split("T")[0],
   );
-  const [endDate, setEndDate] = useState(new Date().toISOString().split("T")[0]);
+  const [endDate, setEndDate] = useState(
+    new Date().toISOString().split("T")[0],
+  );
   const [sortBy, setSortBy] = useState<"QUANTITY" | "REVENUE">("REVENUE");
   const [limit, setLimit] = useState(10);
 
@@ -47,7 +54,8 @@ export default function TopProductsReport() {
       setReport(response.data);
     } catch (error) {
       console.error("Top products report error:", error);
-      const errorMessage = error instanceof Error ? error.message : "Please try again";
+      const errorMessage =
+        error instanceof Error ? error.message : "Please try again";
       toast.error("Failed to load top products report", {
         description: errorMessage,
       });
@@ -64,11 +72,18 @@ export default function TopProductsReport() {
   const handleExport = async (format: "CSV" | "PDF") => {
     try {
       setExporting(true);
-      await reportService.exportAndDownloadTopProducts(format, sortBy, limit, startDate, endDate);
+      await reportService.exportAndDownloadTopProducts(
+        format,
+        sortBy,
+        limit,
+        startDate,
+        endDate,
+      );
       toast.success(`Report exported as ${format}`);
     } catch (error) {
       toast.error("Export failed", {
-        description: error instanceof Error ? error.message : "Please try again",
+        description:
+          error instanceof Error ? error.message : "Please try again",
       });
     } finally {
       setExporting(false);
@@ -85,7 +100,9 @@ export default function TopProductsReport() {
   return (
     <PageContainer>
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Top Products Report</h1>
+        <h1 className="text-3xl font-bold text-gray-900">
+          Top Products Report
+        </h1>
         <p className="text-gray-600 mt-1">
           Discover best-selling products by quantity or revenue
         </p>
@@ -118,7 +135,10 @@ export default function TopProductsReport() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="sortBy">Sort By</Label>
-              <Select value={sortBy} onValueChange={(value) => setSortBy(value as typeof sortBy)}>
+              <Select
+                value={sortBy}
+                onValueChange={(value) => setSortBy(value as typeof sortBy)}
+              >
                 <SelectTrigger id="sortBy">
                   <SelectValue />
                 </SelectTrigger>
@@ -130,7 +150,10 @@ export default function TopProductsReport() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="limit">Top</Label>
-              <Select value={limit.toString()} onValueChange={(value) => setLimit(parseInt(value))}>
+              <Select
+                value={limit.toString()}
+                onValueChange={(value) => setLimit(parseInt(value))}
+              >
                 <SelectTrigger id="limit">
                   <SelectValue />
                 </SelectTrigger>
@@ -162,25 +185,40 @@ export default function TopProductsReport() {
           {report.products.length >= 3 && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
               {report.products.slice(0, 3).map((product, index) => (
-                <Card key={product.productId} className="relative overflow-hidden">
-                  <div className={`absolute top-0 left-0 w-full h-2 ${index === 0 ? "bg-yellow-500" : index === 1 ? "bg-gray-400" : "bg-orange-600"}`} />
+                <Card
+                  key={product.productId}
+                  className="relative overflow-hidden"
+                >
+                  <div
+                    className={`absolute top-0 left-0 w-full h-2 ${index === 0 ? "bg-yellow-500" : index === 1 ? "bg-gray-400" : "bg-orange-600"}`}
+                  />
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">
                       #{product.rank} Best Seller
                     </CardTitle>
-                    <Trophy className={`h-5 w-5 ${index === 0 ? "text-yellow-500" : index === 1 ? "text-gray-400" : "text-orange-600"}`} />
+                    <Trophy
+                      className={`h-5 w-5 ${index === 0 ? "text-yellow-500" : index === 1 ? "text-gray-400" : "text-orange-600"}`}
+                    />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-lg font-bold mb-1">{product.productName}</div>
-                    <div className="text-sm text-muted-foreground mb-3">{product.variantName}</div>
+                    <div className="text-lg font-bold mb-1">
+                      {product.productName}
+                    </div>
+                    <div className="text-sm text-muted-foreground mb-3">
+                      {product.variantName}
+                    </div>
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
                         <div className="text-muted-foreground">Revenue</div>
-                        <div className="font-semibold">${product.revenue.toLocaleString()}</div>
+                        <div className="font-semibold">
+                          ${product.revenue.toLocaleString()}
+                        </div>
                       </div>
                       <div>
                         <div className="text-muted-foreground">Qty Sold</div>
-                        <div className="font-semibold">{product.quantitySold}</div>
+                        <div className="font-semibold">
+                          {product.quantitySold}
+                        </div>
                       </div>
                     </div>
                   </CardContent>
@@ -232,7 +270,10 @@ export default function TopProductsReport() {
                   <TableBody>
                     {report.products.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={8} className="text-center text-muted-foreground">
+                        <TableCell
+                          colSpan={8}
+                          className="text-center text-muted-foreground"
+                        >
                           No products sold in this period
                         </TableCell>
                       </TableRow>

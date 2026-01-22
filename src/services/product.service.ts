@@ -14,7 +14,7 @@ export const productService = {
   // Product CRUD
   getAllProducts: async (page = 0, size = 12) => {
     return axiosClient.get<any, ApiResponse<ProductPageResponse>>("/products", {
-      params: { page, size }
+      params: { page, size },
     });
   },
 
@@ -26,7 +26,7 @@ export const productService = {
     const formData = new FormData();
     formData.append(
       "data",
-      new Blob([JSON.stringify(data)], { type: "application/json" })
+      new Blob([JSON.stringify(data)], { type: "application/json" }),
     );
     if (image) {
       formData.append("image", image);
@@ -41,12 +41,12 @@ export const productService = {
   updateProduct: async (
     id: string,
     data: UpdateProductRequest,
-    image?: File
+    image?: File,
   ) => {
     const formData = new FormData();
     formData.append(
       "data",
-      new Blob([JSON.stringify(data)], { type: "application/json" })
+      new Blob([JSON.stringify(data)], { type: "application/json" }),
     );
     if (image) {
       formData.append("image", image);
@@ -58,7 +58,7 @@ export const productService = {
         headers: {
           "Content-Type": "multipart/form-data",
         },
-      }
+      },
     );
   },
 
@@ -72,7 +72,7 @@ export const productService = {
     try {
       return await axiosClient.post<any, ApiResponse<ProductVariant>>(
         "/products/variants",
-        data
+        data,
       );
     } catch (error: any) {
       console.error("Variant creation error:", error.response?.data || error);
@@ -83,13 +83,13 @@ export const productService = {
   updateVariant: async (id: string, data: UpdateVariantRequest) => {
     return axiosClient.put<any, ApiResponse<ProductVariant>>(
       `/products/variants/${id}`,
-      data
+      data,
     );
   },
 
   deleteVariant: async (id: string) => {
     return axiosClient.delete<any, ApiResponse<void>>(
-      `/products/variants/${id}`
+      `/products/variants/${id}`,
     );
   },
 };

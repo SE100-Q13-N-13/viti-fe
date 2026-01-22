@@ -12,8 +12,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Download, TrendingUp, DollarSign, RefreshCw, FileDown, Loader2, Percent } from "lucide-react";
-import { reportService, type ProfitReportResponse } from "@/services/report.service";
+import {
+  Download,
+  TrendingUp,
+  DollarSign,
+  RefreshCw,
+  FileDown,
+  Loader2,
+  Percent,
+} from "lucide-react";
+import {
+  reportService,
+  type ProfitReportResponse,
+} from "@/services/report.service";
 import { toast } from "sonner";
 import { PageContainer } from "@/components/layout/PageLayout";
 
@@ -22,9 +33,13 @@ export default function ProfitReport() {
   const [exporting, setExporting] = useState(false);
   const [report, setReport] = useState<ProfitReportResponse | null>(null);
   const [startDate, setStartDate] = useState(
-    new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split("T")[0]
+    new Date(new Date().setDate(new Date().getDate() - 30))
+      .toISOString()
+      .split("T")[0],
   );
-  const [endDate, setEndDate] = useState(new Date().toISOString().split("T")[0]);
+  const [endDate, setEndDate] = useState(
+    new Date().toISOString().split("T")[0],
+  );
 
   const fetchReport = async () => {
     try {
@@ -36,7 +51,8 @@ export default function ProfitReport() {
       setReport(response.data);
     } catch (error) {
       console.error("Profit report error:", error);
-      const errorMessage = error instanceof Error ? error.message : "Please try again";
+      const errorMessage =
+        error instanceof Error ? error.message : "Please try again";
       toast.error("Failed to load profit report", {
         description: errorMessage,
       });
@@ -57,7 +73,8 @@ export default function ProfitReport() {
       toast.success(`Report exported as ${format}`);
     } catch (error) {
       toast.error("Export failed", {
-        description: error instanceof Error ? error.message : "Please try again",
+        description:
+          error instanceof Error ? error.message : "Please try again",
       });
     } finally {
       setExporting(false);
@@ -118,7 +135,9 @@ export default function ProfitReport() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Total Revenue
+                </CardTitle>
                 <DollarSign className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
@@ -130,7 +149,9 @@ export default function ProfitReport() {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Cost</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Total Cost
+                </CardTitle>
                 <DollarSign className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
@@ -142,7 +163,9 @@ export default function ProfitReport() {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Gross Profit</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Gross Profit
+                </CardTitle>
                 <TrendingUp className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
@@ -154,7 +177,9 @@ export default function ProfitReport() {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Profit Margin</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Profit Margin
+                </CardTitle>
                 <Percent className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
@@ -207,7 +232,10 @@ export default function ProfitReport() {
                   <TableBody>
                     {report.products.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={7} className="text-center text-muted-foreground">
+                        <TableCell
+                          colSpan={7}
+                          className="text-center text-muted-foreground"
+                        >
                           No products sold in this period
                         </TableCell>
                       </TableRow>
@@ -230,13 +258,25 @@ export default function ProfitReport() {
                             ${product.cost.toLocaleString()}
                           </TableCell>
                           <TableCell className="text-right font-semibold">
-                            <span className={product.profit >= 0 ? "text-green-600" : "text-red-600"}>
+                            <span
+                              className={
+                                product.profit >= 0
+                                  ? "text-green-600"
+                                  : "text-red-600"
+                              }
+                            >
                               ${product.profit.toLocaleString()}
                             </span>
                           </TableCell>
                           <TableCell className="text-right">
                             <Badge
-                              variant={product.profitMargin >= 20 ? "default" : product.profitMargin >= 10 ? "secondary" : "destructive"}
+                              variant={
+                                product.profitMargin >= 20
+                                  ? "default"
+                                  : product.profitMargin >= 10
+                                    ? "secondary"
+                                    : "destructive"
+                              }
                             >
                               {product.profitMargin.toFixed(2)}%
                             </Badge>

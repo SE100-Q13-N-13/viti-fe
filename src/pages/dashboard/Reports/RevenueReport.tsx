@@ -21,8 +21,19 @@ import {
   Tooltip,
   Legend,
 } from "recharts";
-import { Download, DollarSign, TrendingUp, ShoppingCart, RefreshCw, FileDown, Loader2 } from "lucide-react";
-import { reportService, type RevenueReportResponse } from "@/services/report.service";
+import {
+  Download,
+  DollarSign,
+  TrendingUp,
+  ShoppingCart,
+  RefreshCw,
+  FileDown,
+  Loader2,
+} from "lucide-react";
+import {
+  reportService,
+  type RevenueReportResponse,
+} from "@/services/report.service";
 import { toast } from "sonner";
 import { PageContainer } from "@/components/layout/PageLayout";
 
@@ -31,9 +42,13 @@ export default function RevenueReport() {
   const [exporting, setExporting] = useState(false);
   const [report, setReport] = useState<RevenueReportResponse | null>(null);
   const [startDate, setStartDate] = useState(
-    new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split("T")[0]
+    new Date(new Date().setDate(new Date().getDate() - 30))
+      .toISOString()
+      .split("T")[0],
   );
-  const [endDate, setEndDate] = useState(new Date().toISOString().split("T")[0]);
+  const [endDate, setEndDate] = useState(
+    new Date().toISOString().split("T")[0],
+  );
   const [groupBy, setGroupBy] = useState<"DAY" | "WEEK" | "MONTH">("DAY");
 
   const fetchReport = async () => {
@@ -47,7 +62,8 @@ export default function RevenueReport() {
       setReport(response.data);
     } catch (error) {
       console.error("Revenue report error:", error);
-      const errorMessage = error instanceof Error ? error.message : "Please try again";
+      const errorMessage =
+        error instanceof Error ? error.message : "Please try again";
       toast.error("Failed to load revenue report", {
         description: errorMessage,
       });
@@ -68,7 +84,8 @@ export default function RevenueReport() {
       toast.success(`Report exported as ${format}`);
     } catch (error) {
       toast.error("Export failed", {
-        description: error instanceof Error ? error.message : "Please try again",
+        description:
+          error instanceof Error ? error.message : "Please try again",
       });
     } finally {
       setExporting(false);
@@ -82,16 +99,26 @@ export default function RevenueReport() {
         <p className="text-gray-600 mt-1">
           Track revenue performance with detailed breakdowns
         </p>
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           size="sm"
           className="mt-2"
           onClick={async () => {
             try {
-              console.log("Testing API with params:", { startDate, endDate, groupBy });
-              const response = await reportService.getRevenueReport({ startDate, endDate, groupBy });
+              console.log("Testing API with params:", {
+                startDate,
+                endDate,
+                groupBy,
+              });
+              const response = await reportService.getRevenueReport({
+                startDate,
+                endDate,
+                groupBy,
+              });
               console.log("API Response:", response);
-              toast.success("API Connected! Check console for response structure");
+              toast.success(
+                "API Connected! Check console for response structure",
+              );
             } catch (error) {
               console.error("API Error:", error);
               toast.error("API Error - Check console for details");
@@ -129,7 +156,10 @@ export default function RevenueReport() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="groupBy">Group By</Label>
-              <Select value={groupBy} onValueChange={(value) => setGroupBy(value as typeof groupBy)}>
+              <Select
+                value={groupBy}
+                onValueChange={(value) => setGroupBy(value as typeof groupBy)}
+              >
                 <SelectTrigger id="groupBy">
                   <SelectValue />
                 </SelectTrigger>
@@ -160,7 +190,9 @@ export default function RevenueReport() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Total Revenue
+                </CardTitle>
                 <DollarSign className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
@@ -168,9 +200,18 @@ export default function RevenueReport() {
                   ${report.totalRevenue.toLocaleString()}
                 </div>
                 <div className="flex items-center text-xs text-muted-foreground mt-1">
-                  <TrendingUp className={`h-3 w-3 mr-1 ${report.revenueGrowth >= 0 ? "text-green-600" : "text-red-600"}`} />
-                  <span className={report.revenueGrowth >= 0 ? "text-green-600" : "text-red-600"}>
-                    {report.revenueGrowth >= 0 ? "+" : ""}{report.revenueGrowth.toFixed(2)}%
+                  <TrendingUp
+                    className={`h-3 w-3 mr-1 ${report.revenueGrowth >= 0 ? "text-green-600" : "text-red-600"}`}
+                  />
+                  <span
+                    className={
+                      report.revenueGrowth >= 0
+                        ? "text-green-600"
+                        : "text-red-600"
+                    }
+                  >
+                    {report.revenueGrowth >= 0 ? "+" : ""}
+                    {report.revenueGrowth.toFixed(2)}%
                   </span>
                   <span className="ml-1">from previous period</span>
                 </div>
@@ -179,11 +220,15 @@ export default function RevenueReport() {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Total Orders
+                </CardTitle>
                 <ShoppingCart className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{report.totalOrders.toLocaleString()}</div>
+                <div className="text-2xl font-bold">
+                  {report.totalOrders.toLocaleString()}
+                </div>
                 <p className="text-xs text-muted-foreground mt-1">
                   Orders processed in period
                 </p>
@@ -192,7 +237,9 @@ export default function RevenueReport() {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Avg Order Value</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Avg Order Value
+                </CardTitle>
                 <DollarSign className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
@@ -325,15 +372,23 @@ export default function RevenueReport() {
                 <div className="border-t pt-4">
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-medium">Growth Amount</span>
-                    <span className={`text-sm font-bold ${report.comparison.growthAmount >= 0 ? "text-green-600" : "text-red-600"}`}>
-                      {report.comparison.growthAmount >= 0 ? "+" : ""}
-                      ${Math.abs(report.comparison.growthAmount).toLocaleString()}
+                    <span
+                      className={`text-sm font-bold ${report.comparison.growthAmount >= 0 ? "text-green-600" : "text-red-600"}`}
+                    >
+                      {report.comparison.growthAmount >= 0 ? "+" : ""}$
+                      {Math.abs(
+                        report.comparison.growthAmount,
+                      ).toLocaleString()}
                     </span>
                   </div>
                   <div className="flex justify-between items-center mt-2">
                     <span className="text-sm font-medium">Growth Rate</span>
                     <Badge
-                      variant={report.comparison.growthPercentage >= 0 ? "default" : "destructive"}
+                      variant={
+                        report.comparison.growthPercentage >= 0
+                          ? "default"
+                          : "destructive"
+                      }
                     >
                       {report.comparison.growthPercentage >= 0 ? "+" : ""}
                       {report.comparison.growthPercentage.toFixed(2)}%

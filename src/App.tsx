@@ -165,7 +165,10 @@ function App() {
           <Route path="/reports" element={<RevenueReportPage />} />
           <Route path="/reports/revenue" element={<RevenueReportPage />} />
           <Route path="/reports/profit" element={<ProfitReportPage />} />
-          <Route path="/reports/top-products" element={<TopProductsReportPage />} />
+          <Route
+            path="/reports/top-products"
+            element={<TopProductsReportPage />}
+          />
           <Route path="/reports/inventory" element={<InventoryReportPage />} />
         </Route>
 

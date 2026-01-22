@@ -17,8 +17,20 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Download, Package, AlertTriangle, DollarSign, RefreshCw, FileDown, Loader2, TrendingDown } from "lucide-react";
-import { reportService, type InventoryReportResponse } from "@/services/report.service";
+import {
+  Download,
+  Package,
+  AlertTriangle,
+  DollarSign,
+  RefreshCw,
+  FileDown,
+  Loader2,
+  TrendingDown,
+} from "lucide-react";
+import {
+  reportService,
+  type InventoryReportResponse,
+} from "@/services/report.service";
 import { toast } from "sonner";
 import { PageContainer } from "@/components/layout/PageLayout";
 
@@ -39,7 +51,8 @@ export default function InventoryReportPage() {
       setReport(response.data);
     } catch (error) {
       console.error("Inventory report error:", error);
-      const errorMessage = error instanceof Error ? error.message : "Please try again";
+      const errorMessage =
+        error instanceof Error ? error.message : "Please try again";
       toast.error("Failed to load inventory report", {
         description: errorMessage,
       });
@@ -59,12 +72,13 @@ export default function InventoryReportPage() {
       await reportService.exportAndDownloadInventory(
         format,
         lowStockOnly || undefined,
-        fastMovingOnly || undefined
+        fastMovingOnly || undefined,
       );
       toast.success(`Report exported as ${format}`);
     } catch (error) {
       toast.error("Export failed", {
-        description: error instanceof Error ? error.message : "Please try again",
+        description:
+          error instanceof Error ? error.message : "Please try again",
       });
     } finally {
       setExporting(false);
@@ -74,9 +88,17 @@ export default function InventoryReportPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "IN_STOCK":
-        return <Badge variant="default" className="bg-green-600">In Stock</Badge>;
+        return (
+          <Badge variant="default" className="bg-green-600">
+            In Stock
+          </Badge>
+        );
       case "LOW_STOCK":
-        return <Badge variant="secondary" className="bg-yellow-600 text-white">Low Stock</Badge>;
+        return (
+          <Badge variant="secondary" className="bg-yellow-600 text-white">
+            Low Stock
+          </Badge>
+        );
       case "OUT_OF_STOCK":
         return <Badge variant="destructive">Out of Stock</Badge>;
       default:
@@ -88,7 +110,9 @@ export default function InventoryReportPage() {
     return severity === "CRITICAL" ? (
       <Badge variant="destructive">Critical</Badge>
     ) : (
-      <Badge variant="secondary" className="bg-yellow-600 text-white">Warning</Badge>
+      <Badge variant="secondary" className="bg-yellow-600 text-white">
+        Warning
+      </Badge>
     );
   };
 
@@ -110,7 +134,10 @@ export default function InventoryReportPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">Low Stock Only</label>
-              <Select value={lowStockOnly.toString()} onValueChange={(value) => setLowStockOnly(value === "true")}>
+              <Select
+                value={lowStockOnly.toString()}
+                onValueChange={(value) => setLowStockOnly(value === "true")}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -122,7 +149,10 @@ export default function InventoryReportPage() {
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">Fast Moving Only</label>
-              <Select value={fastMovingOnly.toString()} onValueChange={(value) => setFastMovingOnly(value === "true")}>
+              <Select
+                value={fastMovingOnly.toString()}
+                onValueChange={(value) => setFastMovingOnly(value === "true")}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -152,7 +182,9 @@ export default function InventoryReportPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Products</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Total Products
+                </CardTitle>
                 <Package className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
@@ -165,7 +197,9 @@ export default function InventoryReportPage() {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Stock Value</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Stock Value
+                </CardTitle>
                 <DollarSign className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
@@ -180,7 +214,9 @@ export default function InventoryReportPage() {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Low Stock Items</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Low Stock Items
+                </CardTitle>
                 <TrendingDown className="h-4 w-4 text-yellow-600" />
               </CardHeader>
               <CardContent>
@@ -195,7 +231,9 @@ export default function InventoryReportPage() {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Out of Stock</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Out of Stock
+                </CardTitle>
                 <AlertTriangle className="h-4 w-4 text-red-600" />
               </CardHeader>
               <CardContent>
@@ -233,12 +271,20 @@ export default function InventoryReportPage() {
                       </div>
                       <div className="flex items-center gap-4">
                         <div className="text-right">
-                          <div className="text-sm text-muted-foreground">Available</div>
-                          <div className="font-semibold">{alert.quantityAvailable}</div>
+                          <div className="text-sm text-muted-foreground">
+                            Available
+                          </div>
+                          <div className="font-semibold">
+                            {alert.quantityAvailable}
+                          </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-sm text-muted-foreground">Threshold</div>
-                          <div className="font-semibold">{alert.minThreshold}</div>
+                          <div className="text-sm text-muted-foreground">
+                            Threshold
+                          </div>
+                          <div className="font-semibold">
+                            {alert.minThreshold}
+                          </div>
                         </div>
                         {getSeverityBadge(alert.severity)}
                       </div>
@@ -293,7 +339,10 @@ export default function InventoryReportPage() {
                   <TableBody>
                     {report.items.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={9} className="text-center text-muted-foreground">
+                        <TableCell
+                          colSpan={9}
+                          className="text-center text-muted-foreground"
+                        >
                           No inventory items found
                         </TableCell>
                       </TableRow>

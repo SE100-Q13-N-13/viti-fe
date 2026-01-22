@@ -17,7 +17,15 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { ArrowLeft, Edit, Package, Loader2, Plus, Trash2, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Edit,
+  Package,
+  Loader2,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { useState, useEffect } from "react";
 import { productService } from "@/services/product.service";
@@ -53,9 +61,9 @@ export default function ProductDetailPage() {
     variantSpecs: "",
     sellingPrice: 0,
   });
-  const [variantSpecs, setVariantSpecs] = useState<Array<{ type: string; customType: string; value: string }>>([
-    { type: "", customType: "", value: "" },
-  ]);
+  const [variantSpecs, setVariantSpecs] = useState<
+    Array<{ type: string; customType: string; value: string }>
+  >([{ type: "", customType: "", value: "" }]);
 
   const specOptions = [
     "RAM",
@@ -88,7 +96,7 @@ export default function ProductDetailPage() {
   const generateVariantFromSpecs = () => {
     // Filter out empty specs
     const validSpecs = variantSpecs.filter((spec) => spec.value && spec.type);
-    
+
     // Create JSON object for backend
     const specsObject: Record<string, string> = {};
     validSpecs.forEach((spec) => {
@@ -97,15 +105,13 @@ export default function ProductDetailPage() {
         specsObject[specType] = spec.value;
       }
     });
-    
+
     // Generate variant name (for display)
-    const variantName = validSpecs
-      .map((spec) => spec.value)
-      .join(" + ");
-    
+    const variantName = validSpecs.map((spec) => spec.value).join(" + ");
+
     // Convert specs object to JSON string
     const variantSpecsJSON = JSON.stringify(specsObject);
-    
+
     setVariantFormData({
       ...variantFormData,
       variantName: variantName || "",
@@ -576,7 +582,9 @@ export default function ProductDetailPage() {
             {/* Variant Specifications Builder */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-base font-semibold">Variant Specifications *</Label>
+                <Label className="text-base font-semibold">
+                  Variant Specifications *
+                </Label>
                 <Button
                   type="button"
                   variant="outline"
@@ -587,7 +595,7 @@ export default function ProductDetailPage() {
                   Add Spec
                 </Button>
               </div>
-              
+
               {variantSpecs.map((spec, index) => (
                 <div key={index} className="flex gap-2 items-start">
                   <div className="flex-1 grid grid-cols-2 gap-2">
@@ -595,7 +603,9 @@ export default function ProductDetailPage() {
                       <Label className="text-xs text-gray-600">Spec Type</Label>
                       <Select
                         value={spec.type}
-                        onValueChange={(value) => updateSpecField(index, "type", value)}
+                        onValueChange={(value) =>
+                          updateSpecField(index, "type", value)
+                        }
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select type" />
@@ -609,29 +619,37 @@ export default function ProductDetailPage() {
                         </SelectContent>
                       </Select>
                     </div>
-                    
+
                     {spec.type === "Other" && (
                       <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">Custom Type</Label>
+                        <Label className="text-xs text-gray-600">
+                          Custom Type
+                        </Label>
                         <Input
                           value={spec.customType}
-                          onChange={(e) => updateSpecField(index, "customType", e.target.value)}
+                          onChange={(e) =>
+                            updateSpecField(index, "customType", e.target.value)
+                          }
                           placeholder="e.g., Weight"
                         />
                       </div>
                     )}
-                    
-                    <div className={`space-y-1 ${spec.type === "Other" ? "" : "col-span-1"}`}>
+
+                    <div
+                      className={`space-y-1 ${spec.type === "Other" ? "" : "col-span-1"}`}
+                    >
                       <Label className="text-xs text-gray-600">Value</Label>
                       <Input
                         value={spec.value}
-                        onChange={(e) => updateSpecField(index, "value", e.target.value)}
+                        onChange={(e) =>
+                          updateSpecField(index, "value", e.target.value)
+                        }
                         placeholder="e.g., 32GB"
                         onBlur={generateVariantFromSpecs}
                       />
                     </div>
                   </div>
-                  
+
                   {variantSpecs.length > 1 && (
                     <Button
                       type="button"
@@ -651,7 +669,9 @@ export default function ProductDetailPage() {
             <div className="border-t pt-4 space-y-3">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="newVariantName">Generated Variant Name *</Label>
+                  <Label htmlFor="newVariantName">
+                    Generated Variant Name *
+                  </Label>
                   <Input
                     id="newVariantName"
                     value={variantFormData.variantName}
@@ -672,29 +692,33 @@ export default function ProductDetailPage() {
                     type="number"
                     step="0.01"
                     min="0.01"
-                    value={variantFormData.sellingPrice || ''}
+                    value={variantFormData.sellingPrice || ""}
                     onChange={(e) => {
                       const value = e.target.value;
                       setVariantFormData({
                         ...variantFormData,
-                        sellingPrice: value === '' ? 0 : parseFloat(value),
+                        sellingPrice: value === "" ? 0 : parseFloat(value),
                       });
                     }}
                     placeholder="0.00"
                   />
                 </div>
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="generatedSpecs">Full Specifications</Label>
                 <Input
                   id="generatedSpecs"
                   value={(() => {
                     try {
-                      const specs = JSON.parse(variantFormData.variantSpecs || '{}');
-                      return Object.entries(specs)
-                        .map(([key, value]) => `${key}: ${value}`)
-                        .join(', ') || '';
+                      const specs = JSON.parse(
+                        variantFormData.variantSpecs || "{}",
+                      );
+                      return (
+                        Object.entries(specs)
+                          .map(([key, value]) => `${key}: ${value}`)
+                          .join(", ") || ""
+                      );
                     } catch {
                       return variantFormData.variantSpecs;
                     }
@@ -704,7 +728,7 @@ export default function ProductDetailPage() {
                   className="bg-gray-50"
                 />
               </div>
-              
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="newSku">SKU *</Label>

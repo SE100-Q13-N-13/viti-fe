@@ -156,7 +156,7 @@ export const reportService = {
   getRevenueReport: async (params?: ReportQueryParams) => {
     return axiosClient.get<any, ApiResponse<RevenueReportResponse>>(
       `${BASE_URL}/revenue`,
-      { params }
+      { params },
     );
   },
 
@@ -167,7 +167,7 @@ export const reportService = {
   getProfitReport: async (params?: ReportQueryParams) => {
     return axiosClient.get<any, ApiResponse<ProfitReportResponse>>(
       `${BASE_URL}/profit`,
-      { params }
+      { params },
     );
   },
 
@@ -178,7 +178,7 @@ export const reportService = {
   getInventoryReport: async (params?: InventoryReportQueryParams) => {
     return axiosClient.get<any, ApiResponse<InventoryReportResponse>>(
       `${BASE_URL}/inventory`,
-      { params }
+      { params },
     );
   },
 
@@ -189,7 +189,7 @@ export const reportService = {
   getTopProductsReport: async (params?: TopProductsQueryParams) => {
     return axiosClient.get<any, ApiResponse<TopProductsReportResponse>>(
       `${BASE_URL}/top-products`,
-      { params }
+      { params },
     );
   },
 
@@ -199,18 +199,12 @@ export const reportService = {
    * @returns Blob data for file download
    */
   exportReport: async (data: ExportReportRequest) => {
-    return axiosClient.post<any, Blob>(
-      `${BASE_URL}/export`,
-      data,
-      {
-        responseType: "blob",
-        headers: {
-          Accept: data.format === "PDF" 
-            ? "application/pdf" 
-            : "text/csv",
-        },
-      }
-    );
+    return axiosClient.post<any, Blob>(`${BASE_URL}/export`, data, {
+      responseType: "blob",
+      headers: {
+        Accept: data.format === "PDF" ? "application/pdf" : "text/csv",
+      },
+    });
   },
 
   /**
@@ -219,18 +213,12 @@ export const reportService = {
    * @returns Blob data for file download
    */
   exportInventoryReport: async (data: ExportInventoryRequest) => {
-    return axiosClient.post<any, Blob>(
-      `${BASE_URL}/export/inventory`,
-      data,
-      {
-        responseType: "blob",
-        headers: {
-          Accept: data.format === "PDF" 
-            ? "application/pdf" 
-            : "text/csv",
-        },
-      }
-    );
+    return axiosClient.post<any, Blob>(`${BASE_URL}/export/inventory`, data, {
+      responseType: "blob",
+      headers: {
+        Accept: data.format === "PDF" ? "application/pdf" : "text/csv",
+      },
+    });
   },
 
   /**
@@ -255,7 +243,7 @@ export const reportService = {
   exportAndDownloadRevenue: async (
     format: ExportFormat,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ) => {
     const blob = await reportService.exportReport({
       reportType: "REVENUE",
@@ -273,7 +261,7 @@ export const reportService = {
   exportAndDownloadProfit: async (
     format: ExportFormat,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ) => {
     const blob = await reportService.exportReport({
       reportType: "PROFIT",
@@ -293,7 +281,7 @@ export const reportService = {
     sortBy?: "quantity" | "revenue",
     limit?: number,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ) => {
     const blob = await reportService.exportReport({
       reportType: "TOP_PRODUCTS",
@@ -313,7 +301,7 @@ export const reportService = {
   exportAndDownloadInventory: async (
     format: ExportFormat,
     lowStockOnly?: boolean,
-    fastMovingOnly?: boolean
+    fastMovingOnly?: boolean,
   ) => {
     const blob = await reportService.exportInventoryReport({
       format,
