@@ -46,12 +46,10 @@ export default function ClientProductPage() {
   }, [urlSearchQuery]);
 
   const handleFilterChange = (newFilters: FilterParams) => {
-      // Giữ lại search query khi thay đổi các filter khác (nếu cần)
-      setFilters(prev => ({ 
-          ...prev, 
-          ...newFilters,
+      setFilters({
+          ...newFilters, 
           search: urlSearchQuery || undefined 
-      }));
+      });
       setCurrentPage(0);
   };
 
@@ -88,7 +86,7 @@ export default function ClientProductPage() {
     <div className="bg-white min-h-screen">
       <div className="max-w-7xl mx-auto px-6 flex flex-col lg:flex-row py-8 gap-8">
         
-        <FilterSection onFilterChange={handleFilterChange} />
+        <FilterSection onFilterChange={handleFilterChange} categoryId={filters.categoryId} />
 
         <div className="flex-1 mt-8 lg:mt-0">
           <div className="mb-6">
@@ -101,7 +99,7 @@ export default function ClientProductPage() {
             </h1>
             
             <div className="flex items-center gap-6 w-full sm:w-auto justify-between sm:justify-end">
-                <DropdownMenu>
+                {/* <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className="flex items-center gap-2 text-sm font-semibold text-gray-900 hover:opacity-80">
                       Sort by <ChevronDown className="w-4 h-4" />
@@ -113,7 +111,7 @@ export default function ClientProductPage() {
                     <DropdownMenuItem>Newest</DropdownMenuItem>
                     <DropdownMenuItem>Best Selling</DropdownMenuItem>
                   </DropdownMenuContent>
-                </DropdownMenu>
+                </DropdownMenu> */}
 
                 <div className="flex items-center gap-1 bg-white">
                    <button onClick={() => setGridCols(4)} className={`p-2 rounded hover:bg-gray-100 transition-colors ${gridCols === 4 ? "bg-gray-100 text-black" : "text-gray-400"}`}><LayoutGrid className="w-5 h-5" /></button>

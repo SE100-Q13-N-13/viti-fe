@@ -43,7 +43,7 @@ interface CategoryNode extends Category {
   children: CategoryNode[];
 }
 
-export default function FilterSection({ className, onFilterChange }: FilterSectionProps) {
+export default function FilterSection({ className, onFilterChange, categoryId }: FilterSectionProps) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadingCats, setLoadingCats] = useState(true);
 
@@ -54,6 +54,10 @@ export default function FilterSection({ className, onFilterChange }: FilterSecti
   const [variantFilterOptions, setVariantFilterOptions] = useState<Record<string, string[]>>({});
   const [selectedSpecs, setSelectedSpecs] = useState<Record<string, string[]>>({});
   const [loadingSpecs, setLoadingSpecs] = useState(false);
+
+  useEffect(() => {
+    setSelectedCategoryId(categoryId);
+  }, [categoryId]);
 
   useEffect(() => {
     const fetchCategories = async () => {
