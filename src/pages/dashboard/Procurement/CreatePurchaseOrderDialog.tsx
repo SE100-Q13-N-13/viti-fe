@@ -218,8 +218,8 @@ export default function CreatePurchaseOrderDialog({
     } else {
       const selectedPart = parts.find((p) => p.id === newPartComponentId);
       if (selectedPart) {
-        displayName = selectedPart.partName;
-        displayCode = selectedPart.partNumber;
+        displayName = selectedPart.name;
+        displayCode = selectedPart.partType;
       }
     }
 
@@ -404,12 +404,7 @@ export default function CreatePurchaseOrderDialog({
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="space-y-2">
-                <Label
-                  className="text-base font-semibold"
-                  className="text-base font-semibold"
-                >
-                  Item Type *
-                </Label>
+                <Label className="text-base font-semibold">Item Type *</Label>
                 <Select
                   value={newItemType}
                   onValueChange={(value: "PRODUCT" | "PART_COMPONENT") => {
@@ -494,7 +489,7 @@ export default function CreatePurchaseOrderDialog({
                     <SelectContent>
                       {parts.map((part) => (
                         <SelectItem key={part.id} value={part.id}>
-                          {part.partName} ({part.partNumber})
+                          {part.name} ({part.partType})
                         </SelectItem>
                       ))}
                     </SelectContent>

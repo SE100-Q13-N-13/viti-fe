@@ -52,6 +52,7 @@ import {
   type SupplierResponse,
   type SupplierRequest,
 } from "@/services/supplier.service";
+import { purchaseOrderService } from "@/services/purchase-order.service";
 import {
   PageContainer,
   PageHeader,
@@ -89,14 +90,17 @@ export default function SuppliersPage() {
   const itemsPerPage = 10;
 
   // Transform backend response to frontend format
-  const transformSupplier = (s: SupplierResponse): Supplier => ({
+  const transformSupplier = (
+    s: SupplierResponse,
+    poCountMap: Map<string, number>,
+  ): Supplier => ({
     id: s.id,
     name: s.name || "",
     contactName: s.contact_name || "",
     phone: s.phone || "",
     email: s.email || "",
     address: s.address || "",
-    totalPOs: 0, // Backend doesn't provide this, could be calculated separately
+    totalPOs: poCountMap.get(s.id) || 0,
     status: s.isDeleted ? "Inactive" : "Active",
   });
 
@@ -105,12 +109,32 @@ export default function SuppliersPage() {
     setLoading(true);
     setError(null);
     try {
-      const response = await supplierService.getAllSuppliers();
+      // Fetch suppliers and purchase orders in parallel
+      const [suppliersResponse, purchaseOrdersResponse] = await Promise.all([
+        supplierService.getAllSuppliers(),
+        purchaseOrderService.getAllPurchaseOrders(),
+      ]);
+
+      // Count purchase orders per supplier
+      const poCountMap = new Map<string, number>();
+      const purchaseOrdersData = purchaseOrdersResponse.data;
+      const purchaseOrders = Array.isArray(purchaseOrdersData)
+        ? purchaseOrdersData
+        : (purchaseOrdersData as any)?.content || [];
+      purchaseOrders.forEach((po: any) => {
+        if (po.supplier?.id) {
+          const currentCount = poCountMap.get(po.supplier.id) || 0;
+          poCountMap.set(po.supplier.id, currentCount + 1);
+        }
+      });
+
       // Handle both direct array and paginated response
-      const suppliersData = Array.isArray(response.data)
-        ? response.data
-        : (response.data as any)?.content || [];
-      const transformedData = suppliersData.map(transformSupplier);
+      const suppliersData = Array.isArray(suppliersResponse.data)
+        ? suppliersResponse.data
+        : (suppliersResponse.data as any)?.content || [];
+      const transformedData = suppliersData.map((s: SupplierResponse) =>
+        transformSupplier(s, poCountMap),
+      );
       setSuppliers(transformedData);
     } catch (err: any) {
       console.error("Error fetching suppliers:", err);
