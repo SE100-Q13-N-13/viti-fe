@@ -36,13 +36,12 @@ import {
   Search,
   Filter,
   Calendar,
-  Edit,
   Trash2,
-  Check,
-  X,
   Loader2,
   ShoppingCart,
   Download,
+  PackageCheck,
+  FileCheck,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
@@ -135,25 +134,43 @@ export default function PurchaseOrdersPage() {
     setError(null);
     try {
       const response = await purchaseOrderService.getAllPurchaseOrders();
-      // Handle both direct array and paginated response
-      const purchaseOrdersData = Array.isArray(response.data)
-        ? response.data
-        : (response.data as any)?.content || [];
+      console.log("Fetch PO response:", response);
+
+      // Backend returns PageResponse with content array
+      const purchaseOrdersData = response.data?.content || [];
+
+      console.log("Purchase orders data:", purchaseOrdersData);
       const transformedData = purchaseOrdersData.map(transformPurchaseOrder);
+
+      // Sort by created date descending (newest first)
+      transformedData.sort((a, b) => {
+        const dateA = a.createdDate
+          ? new Date(a.createdDate.split("/").reverse().join("-"))
+          : new Date(0);
+        const dateB = b.createdDate
+          ? new Date(b.createdDate.split("/").reverse().join("-"))
+          : new Date(0);
+        return dateB.getTime() - dateA.getTime();
+      });
+
+      console.log("Transformed data:", transformedData);
       setPurchaseOrders(transformedData);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const error = err as {
+        response?: { status?: number; data?: { message?: string } };
+      };
       console.error("Error fetching purchase orders:", err);
-      if (err.response?.status === 401) {
+      if (error.response?.status === 401) {
         setError("Authentication required. Please sign in.");
-      } else if (err.response?.status === 403) {
+      } else if (error.response?.status === 403) {
         setError("You don't have permission to view purchase orders.");
-      } else if (err.response?.status === 400) {
+      } else if (error.response?.status === 400) {
         setError(
           "Backend data error. Some purchase order items may have invalid data.",
         );
       } else {
         setError(
-          err.response?.data?.message || "Failed to fetch purchase orders",
+          error.response?.data?.message || "Failed to fetch purchase orders",
         );
       }
     } finally {
@@ -168,7 +185,7 @@ export default function PurchaseOrdersPage() {
       // Handle both direct array and paginated response
       const suppliersData = Array.isArray(response.data)
         ? response.data
-        : (response.data as any)?.content || [];
+        : (response.data as { content?: SupplierResponse[] })?.content || [];
       setSuppliers(suppliersData);
     } catch (err) {
       console.error("Error fetching suppliers:", err);
@@ -179,6 +196,7 @@ export default function PurchaseOrdersPage() {
   useEffect(() => {
     fetchPurchaseOrders();
     fetchSuppliers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Filter purchase orders
@@ -216,10 +234,11 @@ export default function PurchaseOrdersPage() {
         setIsDeleteDialogOpen(false);
         setOrderToDelete(null);
         fetchPurchaseOrders();
-      } catch (err: any) {
+      } catch (err: unknown) {
+        const error = err as { response?: { data?: { message?: string } } };
         console.error("Error deleting purchase order:", err);
         alert(
-          err.response?.data?.message ||
+          error.response?.data?.message ||
             "Failed to delete purchase order. Only DRAFT orders can be deleted.",
         );
       }
@@ -232,9 +251,10 @@ export default function PurchaseOrdersPage() {
       const response = await purchaseOrderService.getPurchaseOrderById(orderId);
       setSelectedPOForReceive(response.data);
       setIsReceiveDialogOpen(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string } } };
       console.error("Error loading purchase order:", err);
-      alert(err.response?.data?.message || "Failed to load purchase order");
+      alert(error.response?.data?.message || "Failed to load purchase order");
     }
   };
 
@@ -242,9 +262,10 @@ export default function PurchaseOrdersPage() {
     try {
       await purchaseOrderService.closePurchaseOrder(orderId);
       fetchPurchaseOrders();
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string } } };
       console.error("Error closing order:", err);
-      alert(err.response?.data?.message || "Failed to close purchase order");
+      alert(error.response?.data?.message || "Failed to close purchase order");
     }
   };
 
@@ -323,20 +344,9 @@ export default function PurchaseOrdersPage() {
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
         onConfirm={handleDeleteConfirm}
-        title="Delete Purchase Order"
-        description={`Are you sure you want to delete purchase order ${orderToDelete?.poNumber}? This action cannot be undone.`}
+        itemName={orderToDelete?.poNumber || "this purchase order"}
+        contextMessage="from the purchase orders list"
       />
-
-      {/* Filters and Content Below */}
-      <div className="flex justify-end gap-3 mb-6 hidden">
-        <Button
-          className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-lg"
-          onClick={() => setIsNewOrderOpen(true)}
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          New Purchase Order
-        </Button>
-      </div>
 
       {/* Error Display */}
       {error && (
@@ -525,52 +535,51 @@ export default function PurchaseOrdersPage() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center justify-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          title="Edit"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
+                      <div className="flex items-center justify-center gap-1">
                         {po.status === "DRAFT" && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() =>
-                              handleDeleteClick({
-                                id: po.id,
-                                poNumber: po.poNumber,
-                              })
-                            }
-                            title="Delete (DRAFT only)"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        )}
-                        {po.status === "DRAFT" && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-green-600"
-                            onClick={() => handleReceiveGoods(po.id)}
-                            title="Receive Goods"
-                          >
-                            <Check className="w-4 h-4" />
-                          </Button>
+                          <>
+                            <Button
+                              variant="default"
+                              size="sm"
+                              className="h-8 px-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white"
+                              onClick={() => handleReceiveGoods(po.id)}
+                              title="Receive Goods"
+                            >
+                              <PackageCheck className="w-4 h-4 mr-1" />
+                              Receive
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50"
+                              onClick={() =>
+                                handleDeleteClick({
+                                  id: po.id,
+                                  poNumber: po.poNumber,
+                                })
+                              }
+                              title="Delete Draft"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </>
                         )}
                         {po.status === "RECEIVED" && (
                           <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-blue-600"
+                            variant="outline"
+                            size="sm"
+                            className="h-8 px-3 border-blue-300 text-blue-700 hover:bg-blue-50"
                             onClick={() => handleCloseOrder(po.id)}
                             title="Close Order"
                           >
-                            <X className="w-4 h-4" />
+                            <FileCheck className="w-4 h-4 mr-1" />
+                            Close
                           </Button>
+                        )}
+                        {po.status === "CLOSED" && (
+                          <span className="text-slate-400 text-sm">
+                            Completed
+                          </span>
                         )}
                       </div>
                     </TableCell>

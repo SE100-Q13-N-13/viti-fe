@@ -178,7 +178,16 @@ export default function PromotionListPage() {
         : (response.data as any)?.content || response.data?.data || [];
       console.log("Promotion data:", promotionData);
 
-      setPromotions(Array.isArray(promotionData) ? promotionData : []);
+      const promotionArray = Array.isArray(promotionData) ? promotionData : [];
+
+      // Sort by createdAt descending (newest first)
+      promotionArray.sort((a: PromotionResponse, b: PromotionResponse) => {
+        const dateA = a.createdAt ? new Date(a.createdAt) : new Date(0);
+        const dateB = b.createdAt ? new Date(b.createdAt) : new Date(0);
+        return dateB.getTime() - dateA.getTime();
+      });
+
+      setPromotions(promotionArray);
     } catch (err: any) {
       console.error("Error fetching promotions:", err);
       if (err.response?.status === 401) {
