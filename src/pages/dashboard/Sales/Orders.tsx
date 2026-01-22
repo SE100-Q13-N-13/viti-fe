@@ -135,7 +135,7 @@ export default function OrdersPage() {
 
   // Fetch orders on mount
   useEffect(() => {
-    fetchOrders();
+    fetchOrders(0);
   }, []);
 
   // Reset page when filters change
@@ -187,6 +187,14 @@ export default function OrdersPage() {
     currentPage * itemsPerPage,
   );
 
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 0 && newPage < totalPages) {
+      setCurrentPage(newPage);
+      fetchOrders(newPage);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleDeleteClick = (order: { id: string; orderNumber: string }) => {
     setOrderToDelete(order);
     setIsDeleteDialogOpen(true);
@@ -198,7 +206,7 @@ export default function OrdersPage() {
         await orderService.deleteOrder(orderToDelete.id);
         setIsDeleteDialogOpen(false);
         setOrderToDelete(null);
-        fetchOrders();
+        fetchOrders(currentPage);
       } catch (err: any) {
         console.error("Error deleting order:", err);
         alert(err.response?.data?.message || "Failed to delete order");
@@ -209,7 +217,7 @@ export default function OrdersPage() {
   const handleConfirmOrder = async (orderId: string) => {
     try {
       await orderService.confirmOrder(orderId);
-      fetchOrders();
+      fetchOrders(currentPage);
     } catch (err: any) {
       console.error("Error confirming order:", err);
       alert(err.response?.data?.message || "Failed to confirm order");
@@ -222,7 +230,7 @@ export default function OrdersPage() {
 
     try {
       await orderService.cancelOrder(orderId, reason);
-      fetchOrders();
+      fetchOrders(currentPage);
     } catch (err: any) {
       console.error("Error canceling order:", err);
       alert(err.response?.data?.message || "Failed to cancel order");
