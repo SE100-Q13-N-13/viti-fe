@@ -1,5 +1,5 @@
 import axiosClient from "@/lib/axios-client";
-import type { ApiResponse } from "@/types/api.types";
+import type { ApiResponse, PageResponse } from "@/types/api.types";
 
 export interface PurchaseOrderResponse {
   id: string;
@@ -82,8 +82,13 @@ export const purchaseOrderService = {
   getAllPurchaseOrders: async (params?: {
     supplierId?: string;
     status?: string;
+    page?: number;
+    size?: number;
   }) => {
-    const queryParams: Record<string, string> = {};
+    const queryParams: Record<string, string | number> = {
+      size: params?.size || 100, // Default to large page size
+      page: params?.page || 0,
+    };
 
     if (params?.supplierId && params.supplierId !== "all-suppliers") {
       queryParams.supplierId = params.supplierId;
@@ -92,14 +97,10 @@ export const purchaseOrderService = {
       queryParams.status = params.status.toUpperCase();
     }
 
-    // Only add params if there are any filters
-    const config =
-      Object.keys(queryParams).length > 0 ? { params: queryParams } : {};
-
-    return axiosClient.get<any, ApiResponse<PurchaseOrderResponse[]>>(
-      "/purchase-orders",
-      config,
-    );
+    return axiosClient.get<
+      unknown,
+      ApiResponse<PageResponse<PurchaseOrderResponse>>
+    >("/purchase-orders", { params: queryParams });
   },
 
   // Get purchase order by ID

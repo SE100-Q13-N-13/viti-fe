@@ -99,6 +99,14 @@ export default function CustomerPage() {
         const customersData = Array.isArray(custRes.data)
           ? custRes.data
           : (custRes.data as any)?.content || [];
+
+        // Sort by createdAt descending (newest first)
+        customersData.sort((a: Customer, b: Customer) => {
+          const dateA = a.createdAt ? new Date(a.createdAt) : new Date(0);
+          const dateB = b.createdAt ? new Date(b.createdAt) : new Date(0);
+          return dateB.getTime() - dateA.getTime();
+        });
+
         setCustomers(customersData);
       }
       if (tierRes.statusCode === 200 && tierRes.data) {

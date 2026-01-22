@@ -69,6 +69,13 @@ export default function ProductListPage() {
       // response.data is ProductPageResponse, extract content array
       const productList = response.data?.content || [];
 
+      // Sort by createdAt descending (newest first)
+      productList.sort((a: Product, b: Product) => {
+        const dateA = a.createdAt ? new Date(a.createdAt) : new Date(0);
+        const dateB = b.createdAt ? new Date(b.createdAt) : new Date(0);
+        return dateB.getTime() - dateA.getTime();
+      });
+
       setAllProducts(productList);
 
       // Filter products by category if category filter is provided

@@ -24,7 +24,19 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Calendar, Loader2, Plus, X, Package, Wrench } from "lucide-react";
+import {
+  Calendar,
+  Loader2,
+  Plus,
+  X,
+  Package,
+  Wrench,
+  CheckCircle2,
+  AlertCircle,
+  Barcode,
+  Truck,
+  ClipboardCheck,
+} from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import {
@@ -206,7 +218,7 @@ export default function ReceiveGoodsDialog({
 
       await purchaseOrderService.receiveGoods(purchaseOrder.id, {
         actualDeliveryDate: actualDeliveryDate
-          ? format(actualDeliveryDate, "yyyy-MM-dd")
+          ? format(actualDeliveryDate, "yyyy-MM-dd'T'HH:mm:ss")
           : undefined,
         items: requestItems,
       });
@@ -214,9 +226,10 @@ export default function ReceiveGoodsDialog({
       toast.success("Goods received successfully and added to inventory");
       handleClose();
       onSuccess();
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
       console.error("Error receiving goods:", error);
-      toast.error(error.response?.data?.message || "Failed to receive goods");
+      toast.error(err.response?.data?.message || "Failed to receive goods");
     } finally {
       setLoading(false);
     }
@@ -232,35 +245,92 @@ export default function ReceiveGoodsDialog({
 
   if (!purchaseOrder) return null;
 
+  // Calculate progress
+  const totalItems = items.length;
+  const completedItems = items.filter((item) => {
+    if (item.itemType === "PART_COMPONENT") return item.quantityReceived >= 0;
+    return item.serialNumbers.length === item.quantityReceived;
+  }).length;
+  const progressPercentage =
+    totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-4xl max-h-[95vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-xl md:text-2xl font-bold text-slate-800">
-            Receive Goods - {purchaseOrder.poNumber}
-          </DialogTitle>
-          <div className="text-sm text-slate-600 mt-2">
-            <div>Supplier: {purchaseOrder.supplier.name}</div>
-            <div className="flex flex-col sm:flex-row sm:gap-4 mt-1">
-              <span>Contact: {purchaseOrder.supplier.contactName}</span>
-              <span>Phone: {purchaseOrder.supplier.phone}</span>
+      <DialogContent className="max-w-4xl max-h-[95vh] overflow-hidden flex flex-col p-0">
+        {/* Fixed Header */}
+        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white p-4 md:p-6 rounded-t-lg">
+          <DialogHeader>
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-white/20 rounded-lg">
+                <Truck className="w-6 h-6" />
+              </div>
+              <div>
+                <DialogTitle className="text-xl md:text-2xl font-bold text-white">
+                  Receive Goods
+                </DialogTitle>
+                <div className="text-green-100 text-sm mt-1">
+                  {purchaseOrder.poNumber}
+                </div>
+              </div>
+            </div>
+          </DialogHeader>
+
+          {/* Supplier Info - Mobile Optimized */}
+          <div className="mt-4 p-3 bg-white/10 rounded-lg">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
+              <div>
+                <span className="text-green-200">Supplier:</span>
+                <span className="ml-2 font-medium">
+                  {purchaseOrder.supplier.name}
+                </span>
+              </div>
+              <div>
+                <span className="text-green-200">Contact:</span>
+                <span className="ml-2">
+                  {purchaseOrder.supplier.contactName}
+                </span>
+              </div>
+              <div>
+                <span className="text-green-200">Phone:</span>
+                <span className="ml-2">{purchaseOrder.supplier.phone}</span>
+              </div>
             </div>
           </div>
-        </DialogHeader>
 
-        <div className="space-y-4">
+          {/* Progress Bar */}
+          <div className="mt-4">
+            <div className="flex justify-between text-sm mb-1">
+              <span>Progress</span>
+              <span>
+                {completedItems}/{totalItems} items ready
+              </span>
+            </div>
+            <div className="h-2 bg-white/20 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-white transition-all duration-300"
+                style={{ width: `${progressPercentage}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
           {/* Actual Delivery Date */}
-          <div className="space-y-2">
-            <Label>Actual Delivery Date</Label>
+          <div className="p-4 bg-slate-50 rounded-lg">
+            <Label className="text-sm font-medium text-slate-700 flex items-center gap-2 mb-2">
+              <Calendar className="w-4 h-4" />
+              Actual Delivery Date
+            </Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  className="w-full justify-start text-left font-normal"
+                  className="w-full justify-start text-left font-normal h-11"
                 >
                   <Calendar className="mr-2 h-4 w-4" />
                   {actualDeliveryDate
-                    ? format(actualDeliveryDate, "MMM dd, yyyy")
+                    ? format(actualDeliveryDate, "EEEE, MMM dd, yyyy")
                     : "Pick a date"}
                 </Button>
               </PopoverTrigger>
@@ -274,57 +344,190 @@ export default function ReceiveGoodsDialog({
             </Popover>
           </div>
 
-          {/* Items List - Mobile Responsive */}
+          {/* Items List - Fully Mobile Responsive */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-slate-700">Items to Receive</h3>
+            <h3 className="font-semibold text-slate-700 flex items-center gap-2">
+              <ClipboardCheck className="w-5 h-5" />
+              Items to Receive ({items.length})
+            </h3>
 
             {/* Desktop Table View */}
-            <div className="hidden md:block border rounded-lg overflow-hidden">
+            <div className="hidden lg:block border rounded-lg overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-slate-50">
-                    <TableHead>Type</TableHead>
+                    <TableHead className="w-[80px]">Type</TableHead>
                     <TableHead>Item</TableHead>
                     <TableHead>Code</TableHead>
-                    <TableHead className="text-center">Ordered</TableHead>
-                    <TableHead className="text-center">Receive</TableHead>
-                    <TableHead>Serials</TableHead>
+                    <TableHead className="text-center w-[80px]">
+                      Ordered
+                    </TableHead>
+                    <TableHead className="text-center w-[100px]">
+                      Receive
+                    </TableHead>
+                    <TableHead className="w-[140px]">Serials</TableHead>
+                    <TableHead className="w-[60px]">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {items.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell>
-                        <Badge
-                          variant="outline"
-                          className={
-                            item.itemType === "PRODUCT"
-                              ? "bg-blue-50 text-blue-700 border-blue-200"
-                              : "bg-amber-50 text-amber-700 border-amber-200"
-                          }
-                        >
+                  {items.map((item) => {
+                    const isComplete =
+                      item.itemType === "PART_COMPONENT" ||
+                      item.serialNumbers.length === item.quantityReceived;
+
+                    return (
+                      <TableRow
+                        key={item.id}
+                        className={isComplete ? "bg-green-50/50" : ""}
+                      >
+                        <TableCell>
+                          <Badge
+                            variant="outline"
+                            className={
+                              item.itemType === "PRODUCT"
+                                ? "bg-blue-50 text-blue-700 border-blue-200"
+                                : "bg-amber-50 text-amber-700 border-amber-200"
+                            }
+                          >
+                            {item.itemType === "PRODUCT" ? (
+                              <Package className="w-3 h-3 mr-1" />
+                            ) : (
+                              <Wrench className="w-3 h-3 mr-1" />
+                            )}
+                            {item.itemType === "PRODUCT" ? "Product" : "Part"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          {item.displayName}
+                        </TableCell>
+                        <TableCell className="text-slate-600 font-mono text-sm">
+                          {item.displayCode}
+                        </TableCell>
+                        <TableCell className="text-center font-semibold">
+                          {item.quantityOrdered}
+                        </TableCell>
+                        <TableCell>
+                          <Input
+                            type="number"
+                            min={0}
+                            max={item.quantityOrdered * 2}
+                            value={item.quantityReceived}
+                            onChange={(e) =>
+                              handleQuantityChange(
+                                item.id,
+                                Number(e.target.value),
+                              )
+                            }
+                            className="w-20 text-center h-9"
+                          />
+                        </TableCell>
+                        <TableCell>
                           {item.itemType === "PRODUCT" ? (
-                            <Package className="w-3 h-3 mr-1" />
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                setExpandedItemId(
+                                  expandedItemId === item.id ? null : item.id,
+                                )
+                              }
+                              className={
+                                item.serialNumbers.length ===
+                                item.quantityReceived
+                                  ? "border-green-500 text-green-700 bg-green-50"
+                                  : "border-amber-500 text-amber-700 bg-amber-50"
+                              }
+                            >
+                              <Barcode className="w-3 h-3 mr-1" />
+                              {item.serialNumbers.length}/
+                              {item.quantityReceived}
+                            </Button>
                           ) : (
-                            <Wrench className="w-3 h-3 mr-1" />
+                            <span className="text-slate-400 text-sm italic">
+                              Not required
+                            </span>
                           )}
-                          {item.itemType === "PRODUCT" ? "Product" : "Part"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        {item.displayName}
-                      </TableCell>
-                      <TableCell className="text-slate-600">
-                        {item.displayCode}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        {item.quantityOrdered}
-                      </TableCell>
-                      <TableCell>
+                        </TableCell>
+                        <TableCell>
+                          {isComplete ? (
+                            <CheckCircle2 className="w-5 h-5 text-green-600" />
+                          ) : (
+                            <AlertCircle className="w-5 h-5 text-amber-500" />
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Mobile/Tablet Card View */}
+            <div className="lg:hidden space-y-3">
+              {items.map((item) => {
+                const isComplete =
+                  item.itemType === "PART_COMPONENT" ||
+                  item.serialNumbers.length === item.quantityReceived;
+
+                return (
+                  <div
+                    key={item.id}
+                    className={`border rounded-xl p-4 shadow-sm space-y-3 transition-colors ${
+                      isComplete ? "bg-green-50 border-green-200" : "bg-white"
+                    }`}
+                  >
+                    {/* Item Header */}
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Badge
+                            variant="outline"
+                            className={
+                              item.itemType === "PRODUCT"
+                                ? "bg-blue-50 text-blue-700 border-blue-200"
+                                : "bg-amber-50 text-amber-700 border-amber-200"
+                            }
+                          >
+                            {item.itemType === "PRODUCT" ? (
+                              <Package className="w-3 h-3 mr-1" />
+                            ) : (
+                              <Wrench className="w-3 h-3 mr-1" />
+                            )}
+                            {item.itemType === "PRODUCT" ? "Product" : "Part"}
+                          </Badge>
+                          {isComplete ? (
+                            <CheckCircle2 className="w-5 h-5 text-green-600" />
+                          ) : (
+                            <AlertCircle className="w-5 h-5 text-amber-500" />
+                          )}
+                        </div>
+                        <div className="font-semibold text-slate-800 text-base">
+                          {item.displayName}
+                        </div>
+                        <div className="text-sm text-slate-500 font-mono">
+                          {item.displayCode}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Quantity Section */}
+                    <div className="grid grid-cols-2 gap-4 p-3 bg-white rounded-lg border">
+                      <div>
+                        <Label className="text-xs text-slate-500 font-medium">
+                          Ordered Qty
+                        </Label>
+                        <div className="text-2xl font-bold text-slate-800">
+                          {item.quantityOrdered}
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-slate-500 font-medium">
+                          Receive Qty
+                        </Label>
                         <Input
                           type="number"
                           min={0}
-                          max={item.quantityOrdered}
+                          max={item.quantityOrdered * 2}
                           value={item.quantityReceived}
                           onChange={(e) =>
                             handleQuantityChange(
@@ -332,121 +535,50 @@ export default function ReceiveGoodsDialog({
                               Number(e.target.value),
                             )
                           }
-                          className="w-20 text-center"
+                          className="h-12 text-xl font-bold text-center"
                         />
-                      </TableCell>
-                      <TableCell>
-                        {item.itemType === "PRODUCT" ? (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              setExpandedItemId(
-                                expandedItemId === item.id ? null : item.id,
-                              )
-                            }
-                            className={
-                              item.serialNumbers.length ===
-                              item.quantityReceived
-                                ? "border-green-500 text-green-700"
-                                : "border-amber-500 text-amber-700"
-                            }
-                          >
-                            {item.serialNumbers.length}/{item.quantityReceived}
-                          </Button>
-                        ) : (
-                          <span className="text-slate-400 text-sm">N/A</span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                      </div>
+                    </div>
 
-            {/* Mobile Card View */}
-            <div className="md:hidden space-y-3">
-              {items.map((item) => (
-                <div
-                  key={item.id}
-                  className="border rounded-lg p-4 bg-white shadow-sm space-y-3"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <Badge
+                    {/* Serial Numbers Section - Only for Products */}
+                    {item.itemType === "PRODUCT" && (
+                      <div>
+                        <Button
                           variant="outline"
-                          className={
-                            item.itemType === "PRODUCT"
-                              ? "bg-blue-50 text-blue-700 border-blue-200"
-                              : "bg-amber-50 text-amber-700 border-amber-200"
+                          onClick={() =>
+                            setExpandedItemId(
+                              expandedItemId === item.id ? null : item.id,
+                            )
                           }
+                          className={`w-full h-12 text-base ${
+                            item.serialNumbers.length === item.quantityReceived
+                              ? "border-green-500 text-green-700 bg-green-50"
+                              : "border-amber-500 text-amber-700 bg-amber-50"
+                          }`}
                         >
-                          {item.itemType === "PRODUCT" ? (
-                            <Package className="w-3 h-3 mr-1" />
-                          ) : (
-                            <Wrench className="w-3 h-3 mr-1" />
+                          <Barcode className="w-4 h-4 mr-2" />
+                          Serial Numbers: {item.serialNumbers.length}/
+                          {item.quantityReceived}
+                          {item.serialNumbers.length <
+                            item.quantityReceived && (
+                            <span className="ml-2 text-xs">
+                              (Need{" "}
+                              {item.quantityReceived -
+                                item.serialNumbers.length}{" "}
+                              more)
+                            </span>
                           )}
-                          {item.itemType === "PRODUCT" ? "Product" : "Part"}
-                        </Badge>
+                        </Button>
                       </div>
-                      <div className="font-medium text-slate-800">
-                        {item.displayName}
-                      </div>
-                      <div className="text-sm text-slate-500">
-                        {item.displayCode}
-                      </div>
-                    </div>
+                    )}
                   </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <Label className="text-xs text-slate-500">Ordered</Label>
-                      <div className="font-semibold">
-                        {item.quantityOrdered}
-                      </div>
-                    </div>
-                    <div>
-                      <Label className="text-xs text-slate-500">Receive</Label>
-                      <Input
-                        type="number"
-                        min={0}
-                        max={item.quantityOrdered}
-                        value={item.quantityReceived}
-                        onChange={(e) =>
-                          handleQuantityChange(item.id, Number(e.target.value))
-                        }
-                        className="h-9"
-                      />
-                    </div>
-                  </div>
-
-                  {item.itemType === "PRODUCT" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setExpandedItemId(
-                          expandedItemId === item.id ? null : item.id,
-                        )
-                      }
-                      className={`w-full ${
-                        item.serialNumbers.length === item.quantityReceived
-                          ? "border-green-500 text-green-700"
-                          : "border-amber-500 text-amber-700"
-                      }`}
-                    >
-                      Serial Numbers: {item.serialNumbers.length}/
-                      {item.quantityReceived}
-                    </Button>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
 
-            {/* Serial Number Input Section */}
+            {/* Serial Number Input Section - Expanded View */}
             {expandedItemId && (
-              <div className="border rounded-lg p-4 bg-blue-50 space-y-3">
+              <div className="border-2 border-blue-300 rounded-xl p-4 bg-blue-50 space-y-4 animate-in slide-in-from-top-2">
                 {(() => {
                   const item = items.find((i) => i.id === expandedItemId);
                   if (!item || item.itemType !== "PRODUCT") return null;
@@ -454,21 +586,29 @@ export default function ReceiveGoodsDialog({
                   return (
                     <>
                       <div className="flex items-center justify-between">
-                        <h4 className="font-semibold text-slate-700">
-                          Serial Numbers for {item.displayName}
-                        </h4>
+                        <div>
+                          <h4 className="font-semibold text-slate-700 flex items-center gap-2">
+                            <Barcode className="w-5 h-5" />
+                            Serial Numbers
+                          </h4>
+                          <p className="text-sm text-slate-600">
+                            {item.displayName}
+                          </p>
+                        </div>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => setExpandedItemId(null)}
+                          className="h-8 w-8 p-0"
                         >
-                          <X className="w-4 h-4" />
+                          <X className="w-5 h-5" />
                         </Button>
                       </div>
 
+                      {/* Serial Input - Large touch target for mobile */}
                       <div className="flex gap-2">
                         <Input
-                          placeholder="Enter serial number"
+                          placeholder="Scan or enter serial number"
                           value={serialInput}
                           onChange={(e) => setSerialInput(e.target.value)}
                           onKeyDown={(e) => {
@@ -477,51 +617,78 @@ export default function ReceiveGoodsDialog({
                               handleAddSerial(item.id);
                             }
                           }}
-                          className="bg-white"
+                          className="bg-white h-12 text-base"
+                          autoFocus
                         />
                         <Button
                           onClick={() => handleAddSerial(item.id)}
-                          size="sm"
-                          className="bg-gradient-to-r from-indigo-600 to-indigo-700"
+                          className="h-12 px-4 bg-gradient-to-r from-blue-600 to-blue-700"
                         >
-                          <Plus className="w-4 h-4" />
+                          <Plus className="w-5 h-5" />
                         </Button>
                       </div>
 
+                      {/* Progress indicator */}
+                      <div className="flex items-center justify-between p-3 bg-white rounded-lg">
+                        <span className="text-sm font-medium">Added</span>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`text-lg font-bold ${
+                              item.serialNumbers.length ===
+                              item.quantityReceived
+                                ? "text-green-600"
+                                : "text-amber-600"
+                            }`}
+                          >
+                            {item.serialNumbers.length} /{" "}
+                            {item.quantityReceived}
+                          </span>
+                          {item.serialNumbers.length ===
+                          item.quantityReceived ? (
+                            <CheckCircle2 className="w-5 h-5 text-green-600" />
+                          ) : (
+                            <AlertCircle className="w-5 h-5 text-amber-500" />
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Serial list */}
                       {item.serialNumbers.length > 0 && (
-                        <div className="space-y-2">
-                          <div className="text-sm font-medium text-slate-600">
-                            Added Serials ({item.serialNumbers.length}/
-                            {item.quantityReceived}):
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {item.serialNumbers.map((serial) => (
-                              <Badge
-                                key={serial}
-                                variant="outline"
-                                className="bg-white border-slate-300 pr-1"
+                        <div className="space-y-2 max-h-40 overflow-y-auto">
+                          {item.serialNumbers.map((serial, index) => (
+                            <div
+                              key={serial}
+                              className="flex items-center justify-between bg-white p-3 rounded-lg border"
+                            >
+                              <div className="flex items-center gap-3">
+                                <span className="text-xs text-slate-400 w-6">
+                                  #{index + 1}
+                                </span>
+                                <span className="font-mono font-medium">
+                                  {serial}
+                                </span>
+                              </div>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0 hover:bg-red-100"
+                                onClick={() =>
+                                  handleRemoveSerial(item.id, serial)
+                                }
                               >
-                                {serial}
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-4 w-4 p-0 ml-1 hover:bg-red-100"
-                                  onClick={() =>
-                                    handleRemoveSerial(item.id, serial)
-                                  }
-                                >
-                                  <X className="w-3 h-3 text-red-500" />
-                                </Button>
-                              </Badge>
-                            ))}
-                          </div>
+                                <X className="w-4 h-4 text-red-500" />
+                              </Button>
+                            </div>
+                          ))}
                         </div>
                       )}
 
                       {item.serialNumbers.length < item.quantityReceived && (
-                        <div className="text-xs text-amber-600">
-                          ⚠️ Need{" "}
-                          {item.quantityReceived - item.serialNumbers.length}{" "}
+                        <div className="flex items-center gap-2 text-amber-600 text-sm p-3 bg-amber-50 rounded-lg">
+                          <AlertCircle className="w-4 h-4" />
+                          Need{" "}
+                          {item.quantityReceived -
+                            item.serialNumbers.length}{" "}
                           more serial number(s)
                         </div>
                       )}
@@ -533,22 +700,32 @@ export default function ReceiveGoodsDialog({
           </div>
         </div>
 
-        <DialogFooter className="flex-col sm:flex-row gap-2 mt-6">
+        {/* Fixed Footer */}
+        <DialogFooter className="flex-col sm:flex-row gap-3 p-4 md:p-6 border-t bg-slate-50 mt-0">
           <Button
             variant="outline"
             onClick={handleClose}
             disabled={loading}
-            className="w-full sm:w-auto"
+            className="w-full sm:w-auto h-12"
           >
             Cancel
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={loading}
-            className="w-full sm:w-auto bg-gradient-to-r from-green-600 to-green-700"
+            disabled={loading || progressPercentage < 100}
+            className="w-full sm:w-auto h-12 bg-gradient-to-r from-green-600 to-green-700 text-base font-semibold"
           >
-            {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Confirm Receipt & Stock In
+            {loading ? (
+              <>
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                Processing...
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-5 h-5 mr-2" />
+                Confirm Receipt & Stock In
+              </>
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

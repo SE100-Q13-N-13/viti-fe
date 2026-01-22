@@ -128,6 +128,14 @@ export default function UserAccountsPage() {
         const usersData = Array.isArray(response.data)
           ? response.data
           : (response.data as any)?.content || [];
+
+        // Sort by createdAt descending (newest first)
+        usersData.sort((a: UserAccount, b: UserAccount) => {
+          const dateA = a.createdAt ? new Date(a.createdAt) : new Date(0);
+          const dateB = b.createdAt ? new Date(b.createdAt) : new Date(0);
+          return dateB.getTime() - dateA.getTime();
+        });
+
         setUserAccounts(usersData);
         setFilteredUsers(usersData);
       }
