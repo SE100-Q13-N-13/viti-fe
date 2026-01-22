@@ -4,6 +4,7 @@ import Banner from "@/components/common/banner/Banner"
 import SubscribeSection from "@/components/common/subscribe/SubscribeSection";
 import ProductCard from "@/components/common/product/ProductCard";
 import FilterSection from "@/components/common/filter/FilterSection";
+import ShopCategorySection from "./components/ShopCategorySection"; 
 import type { FilterParams } from "@/components/common/filter/FilterSection.types";
 import { productService } from "@/services/product.service";
 import type { Product } from "@/types/product.types";
@@ -25,24 +26,30 @@ export default function ShopPage() {
     const [totalPages, setTotalPages] = useState(0);
     const pageSize = 12;
 
-    // State lưu bộ lọc hiện tại
     const [filters, setFilters] = useState<FilterParams>({});
-
-    // Hàm xử lý khi thay đổi bộ lọc từ FilterSection
     const handleFilterChange = (newFilters: FilterParams) => {
-        setFilters(newFilters);
-        setCurrentPage(0); // Reset về trang đầu tiên khi lọc
+        setFilters(prev => ({ ...prev, ...newFilters }));
+        setCurrentPage(0);
+    };
+
+    const handleTopCategorySelect = (categoryId: string) => {
+        if (filters.categoryId === categoryId) {
+            const { categoryId: _, ...rest } = filters;
+            setFilters(rest);
+        } else {
+            setFilters(prev => ({ ...prev, categoryId }));
+        }
+        setCurrentPage(0);
     };
 
     useEffect(() => {
         const fetchProducts = async () => {
             setIsLoading(true);
             try {
-                // Gọi API với cả phân trang và bộ lọc
                 const res = await productService.getAllProducts({
                     page: currentPage,
                     size: pageSize,
-                    ...filters // Spread các tham số lọc (categoryId, minPrice, maxPrice)
+                    ...filters 
                 });
 
                 if (res.statusCode === 200 && res.data) {
@@ -56,7 +63,7 @@ export default function ShopPage() {
             }
         };
         fetchProducts();
-    }, [currentPage, filters]); // Chạy lại khi trang hoặc bộ lọc thay đổi
+    }, [currentPage, filters]);
 
     const handlePageChange = (newPage: number) => {
         if (newPage >= 0 && newPage < totalPages) {
@@ -68,14 +75,23 @@ export default function ShopPage() {
     return (
         <div className="bg-white min-h-screen">
             <Banner />
+            <div className="border-b border-gray-100 bg-white">
+                <ShopCategorySection 
+                    onSelectCategory={handleTopCategorySelect}
+                    selectedCategoryId={filters.categoryId}
+                />
+            </div>
+
             <div className="max-w-7xl mx-auto px-6 flex flex-col lg:flex-row py-8 gap-8">
-                
-                {/* Truyền callback handleFilterChange xuống FilterSection */}
-                <FilterSection onFilterChange={handleFilterChange} />
+                {/* <FilterSection 
+                    onFilterChange={handleFilterChange} 
+                /> */}
 
                 <div className="flex-1 mt-8 lg:mt-0">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 pb-4">
-                        <h1 className="text-xl font-semibold text-black mb-4 sm:mb-0">All Products</h1>
+                        <h1 className="text-xl font-semibold text-black mb-4 sm:mb-0">
+                            {filters.categoryId ? "Products in Category" : "All Products"}
+                        </h1>
 
                         <div className="flex items-center gap-6 w-full sm:w-auto justify-between sm:justify-end">
                             <DropdownMenu>

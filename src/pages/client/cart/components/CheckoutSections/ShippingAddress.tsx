@@ -154,9 +154,6 @@ export default function ShippingAddress({
                     </Label>
                     <p className="text-sm text-gray-600">{addr.contactPhone}</p>
                     <p className="text-sm text-gray-600 mt-1">{addr.detailAddress}</p>
-                    <p className="text-xs text-gray-500">
-                      {addr.communeName}, {addr.provinceName}
-                    </p>
                   </div>
                 </div>
               ))}
@@ -175,14 +172,14 @@ export default function ShippingAddress({
                   htmlFor="new_address"
                   className="cursor-pointer font-medium flex items-center gap-2"
                 >
-                  <Plus className="w-4 h-4" /> Ship to a different address (One-time)
+                  <Plus className="w-4 h-4" /> Ship to a different address
                 </Label>
               </div>
 
               <Button
                 variant="ghost"
                 onClick={onAddAddress}
-                className="w-full text-sm text-gray-500 hover:text-black hover:bg-gray-100 mt-2"
+                className="w-full text-sm text-gray-500 hover:text-black hover:bg-gray-100 mt-2 cursor-pointer justify-center"
               >
                 <Plus className="w-3 h-3 mr-2" /> Add permanent address to profile
               </Button>

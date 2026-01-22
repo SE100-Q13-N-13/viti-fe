@@ -17,9 +17,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { Loader2, User, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { userService } from "@/services/user.service";
+import { authService } from "@/services/auth.service";
 import type { Province, Commune, UserAddress } from "@/types/user.types";
 
 interface AddressDialogProps {
@@ -27,7 +28,7 @@ interface AddressDialogProps {
   onOpenChange: (open: boolean) => void;
   onSuccess: (savedAddress?: UserAddress) => void;
   isFirstAddress?: boolean;
-  addressToEdit?: UserAddress | null; // Thêm prop này để nhận dữ liệu cần sửa
+  addressToEdit?: UserAddress | null;
 }
 
 export default function AddressDialog({
@@ -42,8 +43,9 @@ export default function AddressDialog({
   const [communes, setCommunes] = useState<Commune[]>([]);
   const [isLoadingCommunes, setIsLoadingCommunes] = useState(false);
 
-  // Form State
   const [formData, setFormData] = useState({
+    contactName: "",
+    contactPhone: "",
     street: "",
     provinceCode: "",
     communeCode: "",
@@ -52,13 +54,12 @@ export default function AddressDialog({
     isPrimary: isFirstAddress,
   });
 
-  // 1. Logic Fill Dữ Liệu khi mở Dialog (Fix lỗi không hiện province/commune cũ)
   useEffect(() => {
     if (open) {
       if (addressToEdit) {
-        // Chế độ EDIT: Lấy dữ liệu từ addressToEdit đổ vào form
         setFormData({
-          // Ưu tiên lấy street hoặc detailAddress tùy API trả về
+          contactName: addressToEdit.contactName || "",
+          contactPhone: addressToEdit.contactPhone || "",
           street: addressToEdit.street || addressToEdit.detailAddress || "",
           provinceCode: addressToEdit.provinceCode || "",
           communeCode: addressToEdit.communeCode || "",
@@ -67,8 +68,11 @@ export default function AddressDialog({
           isPrimary: addressToEdit.isPrimary || false,
         });
       } else {
-        // Chế độ ADD NEW: Reset form về rỗng
+        const currentUser = authService.getCurrentUser();
+        
         setFormData({
+          contactName: currentUser?.fullName || "",
+          contactPhone: currentUser?.phone || "",
           street: "",
           provinceCode: "",
           communeCode: "",
@@ -76,22 +80,18 @@ export default function AddressDialog({
           type: "Home",
           isPrimary: isFirstAddress,
         });
-        setCommunes([]); // Xóa danh sách xã/phường cũ
+        setCommunes([]);
       }
     }
   }, [open, addressToEdit, isFirstAddress]);
 
-  // 2. Load danh sách Tỉnh/Thành (Chạy 1 lần khi dialog mở)
   useEffect(() => {
     if (open && provinces.length === 0) {
       const fetchProvinces = async () => {
         try {
           const res = await userService.getProvinces();
           if (res.statusCode === 200 && res.data) {
-            // Handle both direct array and paginated response
-            const provincesData = Array.isArray(res.data)
-              ? res.data
-              : (res.data as any)?.content || [];
+            const provincesData = Array.isArray(res.data) ? res.data : (res.data as any)?.content || [];
             setProvinces(provincesData);
           }
         } catch (error) {
@@ -102,8 +102,6 @@ export default function AddressDialog({
     }
   }, [open]);
 
-  // 3. Load danh sách Quận/Huyện/Xã (Chạy khi provinceCode thay đổi)
-  // Logic này sẽ tự động chạy khi ta fill provinceCode ở bước 1
   useEffect(() => {
     if (formData.provinceCode) {
       const fetchCommunes = async () => {
@@ -111,10 +109,7 @@ export default function AddressDialog({
         try {
           const res = await userService.getCommunes(formData.provinceCode);
           if (res.statusCode === 200 && res.data) {
-            // Handle both direct array and paginated response
-            const communesData = Array.isArray(res.data)
-              ? res.data
-              : (res.data as any)?.content || [];
+            const communesData = Array.isArray(res.data) ? res.data : (res.data as any)?.content || [];
             setCommunes(communesData);
           }
         } catch (error) {
@@ -129,21 +124,24 @@ export default function AddressDialog({
     }
   }, [formData.provinceCode]);
 
-  // 4. Xử lý Lưu (Thêm mới hoặc Cập nhật)
   const handleSave = async () => {
     if (
+      !formData.contactName ||
+      !formData.contactPhone ||
       !formData.street ||
       !formData.provinceCode ||
       !formData.communeCode ||
       !formData.type
     ) {
-      toast.warning("Please fill in required fields (*)");
+      toast.warning("Please fill in all required fields (*)");
       return;
     }
 
     setIsSubmitting(true);
     try {
       const payload = {
+        contactName: formData.contactName,
+        contactPhone: formData.contactPhone,
         street: formData.street,
         provinceCode: formData.provinceCode,
         communeCode: formData.communeCode,
@@ -154,19 +152,15 @@ export default function AddressDialog({
 
       let res;
       if (addressToEdit) {
-        // Gọi API cập nhật
         res = await userService.updateAddress(addressToEdit.id, payload);
-        if (res.statusCode === 200)
-          toast.success("Address updated successfully");
+        if (res.statusCode === 200) toast.success("Address updated successfully");
       } else {
-        // Gọi API thêm mới
         res = await userService.addAddress(payload);
-        if (res.statusCode === 200 || res.statusCode === 201)
-          toast.success("Address added successfully");
+        if (res.statusCode === 200 || res.statusCode === 201) toast.success("Address added successfully");
       }
 
       if (res && (res.statusCode === 200 || res.statusCode === 201)) {
-        onSuccess(res.data); // Callback để refresh list ở component cha
+        onSuccess(res.data);
         onOpenChange(false);
       }
     } catch (error: any) {
@@ -188,6 +182,33 @@ export default function AddressDialog({
         <div className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
+              <Label>Full Name *</Label>
+              <div className="relative">
+                <User className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+                <Input
+                  className="pl-9"
+                  value={formData.contactName}
+                  onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
+                  placeholder="e.g. Nguyen Van A"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Phone Number *</Label>
+              <div className="relative">
+                <Phone className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+                <Input
+                  className="pl-9"
+                  value={formData.contactPhone}
+                  onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
+                  placeholder="e.g. 0912345678"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
               <Label>Address Type *</Label>
               <Select
                 value={formData.type}
@@ -197,15 +218,9 @@ export default function AddressDialog({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem className="cursor-pointer" value="Home">
-                    Home
-                  </SelectItem>
-                  <SelectItem className="cursor-pointer" value="Work">
-                    Work
-                  </SelectItem>
-                  <SelectItem className="cursor-pointer" value="Other">
-                    Other
-                  </SelectItem>
+                  <SelectItem className="cursor-pointer" value="Home">Home</SelectItem>
+                  <SelectItem className="cursor-pointer" value="Work">Work</SelectItem>
+                  <SelectItem className="cursor-pointer" value="Other">Other</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -213,9 +228,7 @@ export default function AddressDialog({
               <Label>Postal Code</Label>
               <Input
                 value={formData.postalCode}
-                onChange={(e) =>
-                  setFormData({ ...formData, postalCode: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
                 placeholder="e.g 700000"
               />
             </div>
@@ -234,11 +247,7 @@ export default function AddressDialog({
               </SelectTrigger>
               <SelectContent className="max-h-[200px]">
                 {provinces.map((p) => (
-                  <SelectItem
-                    className="cursor-pointer"
-                    key={p.code}
-                    value={p.code}
-                  >
+                  <SelectItem className="cursor-pointer" key={p.code} value={p.code}>
                     {p.name}
                   </SelectItem>
                 ))}
@@ -250,9 +259,7 @@ export default function AddressDialog({
             <Label>Commune / Ward *</Label>
             <Select
               value={formData.communeCode}
-              onValueChange={(val) =>
-                setFormData({ ...formData, communeCode: val })
-              }
+              onValueChange={(val) => setFormData({ ...formData, communeCode: val })}
               disabled={!formData.provinceCode || isLoadingCommunes}
             >
               <SelectTrigger className="cursor-pointer">
@@ -264,11 +271,7 @@ export default function AddressDialog({
               </SelectTrigger>
               <SelectContent className="max-h-[200px]">
                 {communes.map((c) => (
-                  <SelectItem
-                    className="cursor-pointer"
-                    key={c.code}
-                    value={c.code}
-                  >
+                  <SelectItem className="cursor-pointer" key={c.code} value={c.code}>
                     {c.name}
                   </SelectItem>
                 ))}
@@ -280,9 +283,7 @@ export default function AddressDialog({
             <Label>Street Address *</Label>
             <Input
               value={formData.street}
-              onChange={(e) =>
-                setFormData({ ...formData, street: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, street: e.target.value })}
               placeholder="e.g. 123 Nguyen Van Linh"
             />
           </div>
@@ -295,10 +296,7 @@ export default function AddressDialog({
                 setFormData({ ...formData, isPrimary: checked as boolean })
               }
             />
-            <Label
-              htmlFor="isPrimary"
-              className="text-sm font-normal cursor-pointer"
-            >
+            <Label htmlFor="isPrimary" className="text-sm font-normal cursor-pointer">
               Set as default address
             </Label>
           </div>
