@@ -142,19 +142,16 @@ export default function AccountTab({ currentUser, onUpdateSuccess }: AccountTabP
     <div className="space-y-8 animate-in fade-in duration-500">
       <h2 className="text-xl font-bold mb-6">Account Details</h2>
 
-      {/* === FORM CẬP NHẬT THÔNG TIN & AVATAR === */}
       <form onSubmit={handleUpdateProfile} className="space-y-6 max-w-2xl">
         
-        {/* Avatar Upload Section */}
         <div className="flex items-center gap-6 mb-4">
             <div className="relative">
-                <Avatar className="w-24 h-24 border border-gray-200">
+                <Avatar className="w-24 h-24 border-4 border-white shadow-sm">
                     <AvatarImage src={previewUrl || currentUser.avatar || ""} className="object-cover" />
-                    <AvatarFallback className="bg-gray-100 text-xl font-bold">
-                        {currentUser.username ? currentUser.username[0] : "U"}
+                    <AvatarFallback className="bg-black text-white text-xl font-bold">
+                        {currentUser.fullName ? currentUser.fullName[0] : currentUser.username[0]}
                     </AvatarFallback>
                 </Avatar>
-                {/* Nút xóa ảnh preview nếu muốn hoàn tác */}
                 {previewUrl && (
                    <button 
                      type="button"
