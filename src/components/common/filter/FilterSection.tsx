@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { SlidersHorizontal, Filter, Loader2 } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { SlidersHorizontal, Filter, Loader2, ChevronDown, ChevronRight } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -33,17 +33,21 @@ interface Category {
   id: string;
   name: string;
   description?: string;
+  parentId?: string | null;
+}
+
+interface CategoryNode extends Category {
+  children: CategoryNode[];
 }
 
 export default function FilterSection({ className, onFilterChange }: FilterSectionProps) {
-  // State
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadingCats, setLoadingCats] = useState(true);
   
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>(undefined);
   const [selectedPriceRanges, setSelectedPriceRanges] = useState<string[]>([]);
+  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
 
-  // Fetch Categories
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -60,8 +64,37 @@ export default function FilterSection({ className, onFilterChange }: FilterSecti
     fetchCategories();
   }, []);
 
-  // Handle Filter Logic
-  const applyFilters = (catId?: string, prices?: string[]) => {
+  const categoryTree = useMemo(() => {
+    const tree: CategoryNode[] = [];
+    const map: Record<string, CategoryNode> = {};
+
+    categories.forEach(cat => {
+      map[cat.id] = { ...cat, children: [] };
+    });
+
+    categories.forEach(cat => {
+      if (cat.parentId && map[cat.parentId]) {
+        map[cat.parentId].children.push(map[cat.id]);
+      } else {
+        tree.push(map[cat.id]);
+      }
+    });
+
+    return tree;
+  }, [categories]);
+
+  const toggleExpand = (catId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setExpandedCategories(prev => ({
+      ...prev,
+      [catId]: !prev[catId]
+    }));
+  };
+
+  const applyFilters = (
+    catId?: string, 
+    prices?: string[], 
+  ) => {
     const currentCat = catId ?? selectedCategoryId;
     const currentPrices = prices ?? selectedPriceRanges;
 
@@ -69,15 +102,11 @@ export default function FilterSection({ className, onFilterChange }: FilterSecti
     let maxPrice: number | undefined = undefined;
 
     if (currentPrices.length > 0) {
-      // Tìm min thấp nhất và max cao nhất trong các khoảng đã chọn
       const selectedRanges = PRICE_RANGES.filter(r => currentPrices.includes(r.id));
-      
       const mins = selectedRanges.map(r => r.min);
       const maxs = selectedRanges.map(r => r.max);
 
       minPrice = Math.min(...mins);
-      
-      // Nếu có khoảng "Trên X triệu" (max = undefined), thì maxPrice tổng sẽ là undefined
       if (maxs.includes(undefined)) {
         maxPrice = undefined;
       } else {
@@ -88,12 +117,11 @@ export default function FilterSection({ className, onFilterChange }: FilterSecti
     onFilterChange({
       categoryId: currentCat,
       minPrice,
-      maxPrice
+      maxPrice,
     });
   };
 
   const handleCategoryClick = (catId: string) => {
-    // Toggle category: nếu click lại cái đang chọn thì bỏ chọn
     const newId = selectedCategoryId === catId ? undefined : catId;
     setSelectedCategoryId(newId);
     applyFilters(newId, undefined);
@@ -111,13 +139,53 @@ export default function FilterSection({ className, onFilterChange }: FilterSecti
   const handleReset = () => {
     setSelectedCategoryId(undefined);
     setSelectedPriceRanges([]);
-    onFilterChange({}); // Reset về mặc định
+    onFilterChange({});
+  };
+
+  const renderCategoryItem = (node: CategoryNode, level: number = 0) => {
+    const hasChildren = node.children && node.children.length > 0;
+    const isExpanded = expandedCategories[node.id];
+    const isSelected = selectedCategoryId === node.id;
+
+    return (
+      <div key={node.id} className="w-full">
+        <div 
+          className={cn(
+            "flex items-center justify-between py-2 px-2 rounded-md cursor-pointer transition-colors hover:bg-gray-100",
+            isSelected ? "bg-black text-white hover:bg-gray-800" : "text-gray-700"
+          )}
+          style={{ paddingLeft: `${level * 16 + 8}px` }}
+          onClick={() => handleCategoryClick(node.id)}
+        >
+          <span className={cn("text-sm font-medium", isSelected && "font-bold")}>
+            {node.name}
+          </span>
+          
+          {hasChildren && (
+            <button
+              onClick={(e) => toggleExpand(node.id, e)}
+              className={cn(
+                "p-1 rounded-full hover:bg-gray-200/20",
+                isSelected ? "text-white" : "text-gray-500"
+              )}
+            >
+              {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+            </button>
+          )}
+        </div>
+
+        {hasChildren && isExpanded && (
+          <div className="mt-1 space-y-1 animate-in slide-in-from-top-2 duration-200">
+            {node.children.map(child => renderCategoryItem(child, level + 1))}
+          </div>
+        )}
+      </div>
+    );
   };
 
   const FilterContent = () => (
     <div className="space-y-6">
       <Accordion type="multiple" defaultValue={["category", "price"]} className="w-full">
-        {/* CATEGORIES */}
         <AccordionItem value="category" className="border-b-0">
           <AccordionTrigger className="hover:no-underline py-3">
             <span className="font-bold text-base uppercase tracking-wide text-gray-900">
@@ -128,25 +196,12 @@ export default function FilterSection({ className, onFilterChange }: FilterSecti
             {loadingCats ? (
               <div className="flex justify-center py-2"><Loader2 className="w-4 h-4 animate-spin"/></div>
             ) : (
-              <div className="flex flex-col space-y-1 pl-1">
-                {categories.map((cat) => {
-                  const isActive = selectedCategoryId === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      onClick={() => handleCategoryClick(cat.id)}
-                      className={cn(
-                        "text-left text-sm py-2 px-3 rounded-md transition-all duration-200 flex items-center justify-between group",
-                        isActive
-                          ? "bg-black text-white font-medium shadow-md"
-                          : "text-gray-600 hover:bg-gray-100 hover:text-black"
-                      )}
-                    >
-                      <span>{cat.name}</span>
-                      {isActive && <span className="w-1.5 h-1.5 bg-white rounded-full" />}
-                    </button>
-                  );
-                })}
+              <div className="flex flex-col space-y-1">
+                {categoryTree.length > 0 ? (
+                  categoryTree.map(node => renderCategoryItem(node))
+                ) : (
+                  <p className="text-sm text-gray-500 italic pl-2">Không có danh mục</p>
+                )}
               </div>
             )}
           </AccordionContent>
@@ -154,7 +209,6 @@ export default function FilterSection({ className, onFilterChange }: FilterSecti
 
         <Separator className="my-2 bg-gray-100" />
 
-        {/* PRICE RANGES */}
         <AccordionItem value="price" className="border-b-0">
           <AccordionTrigger className="hover:no-underline py-3">
             <span className="font-bold text-base uppercase tracking-wide text-gray-900">
@@ -164,25 +218,14 @@ export default function FilterSection({ className, onFilterChange }: FilterSecti
           <AccordionContent>
             <div className="space-y-3 pt-1 pl-1">
               {PRICE_RANGES.map((range) => (
-                <div
-                  key={range.id}
-                  className="flex items-center space-x-3 p-2 rounded-md hover:bg-gray-50 transition-colors"
-                >
+                <div key={range.id} className="flex items-center space-x-3 p-2 rounded-md hover:bg-gray-50 transition-colors">
                   <Checkbox
                     id={range.id}
                     className="w-5 h-5 rounded border-gray-300 data-[state=checked]:bg-black data-[state=checked]:border-black"
                     checked={selectedPriceRanges.includes(range.id)}
                     onCheckedChange={() => handlePriceCheck(range.id)}
                   />
-                  <Label
-                    htmlFor={range.id}
-                    className={cn(
-                      "text-sm cursor-pointer flex-1",
-                      selectedPriceRanges.includes(range.id)
-                        ? "text-black font-medium"
-                        : "text-gray-600 font-normal"
-                    )}
-                  >
+                  <Label htmlFor={range.id} className={cn("text-sm cursor-pointer flex-1", selectedPriceRanges.includes(range.id) ? "text-black font-medium" : "text-gray-600 font-normal")}>
                     {range.label}
                   </Label>
                 </div>
@@ -197,45 +240,35 @@ export default function FilterSection({ className, onFilterChange }: FilterSecti
         onClick={handleReset}
         className="w-full border-dashed border-gray-400 hover:border-black hover:bg-gray-50 mt-4"
       >
-        Xóa bộ lọc
+        Xóa tất cả bộ lọc
       </Button>
     </div>
   );
 
   return (
     <>
-      {/* Mobile Filter Sheet */}
       <div className={cn("lg:hidden mb-6", className)}>
         <Sheet>
           <SheetTrigger asChild>
-            <Button
-              variant="outline"
-              className="w-full flex items-center justify-between h-12 border-gray-300 bg-white shadow-sm"
-            >
+            <Button variant="outline" className="w-full flex items-center justify-between h-12 border-gray-300 bg-white shadow-sm">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4" />
                 <span className="font-medium">Filter & Sort</span>
               </div>
               {(selectedCategoryId || selectedPriceRanges.length > 0) && (
-                <span className="bg-black text-white text-xs px-2 py-0.5 rounded-full">
-                  {(selectedCategoryId ? 1 : 0) + selectedPriceRanges.length}
-                </span>
+                <span className="bg-black text-white text-xs px-2 py-0.5 rounded-full">•</span>
               )}
             </Button>
           </SheetTrigger>
-
-          <SheetContent side="left" className="w-[300px] overflow-y-auto bg-white z-[100] p-4">
+          <SheetContent side="left" className="w-[300px] overflow-y-auto bg-white z-100 p-4">
             <SheetHeader className="mb-6 text-left">
-              <SheetTitle className="text-xl font-bold flex items-center gap-2">
-                <Filter className="w-5 h-5" /> Filters
-              </SheetTitle>
+              <SheetTitle className="text-xl font-bold flex items-center gap-2"><Filter className="w-5 h-5" /> Filters</SheetTitle>
             </SheetHeader>
             <FilterContent />
           </SheetContent>
         </Sheet>
       </div>
 
-      {/* Desktop Sidebar */}
       <div className={cn("hidden lg:block w-[280px] shrink-0", className)}>
         <div className="sticky top-24 bg-white border border-gray-200 rounded-xl p-6 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
           <div className="flex items-center justify-between mb-2">
@@ -244,15 +277,9 @@ export default function FilterSection({ className, onFilterChange }: FilterSecti
               <span>Bộ lọc</span>
             </div>
             {(selectedCategoryId || selectedPriceRanges.length > 0) && (
-              <button 
-                onClick={handleReset}
-                className="text-xs text-gray-400 hover:text-black underline"
-              >
-                Xóa tất cả
-              </button>
+              <button onClick={handleReset} className="text-xs text-gray-400 hover:text-black underline">Xóa tất cả</button>
             )}
           </div>
-
           <Separator className="mb-4 mt-2" />
           <FilterContent />
         </div>

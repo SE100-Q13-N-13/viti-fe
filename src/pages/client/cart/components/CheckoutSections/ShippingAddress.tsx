@@ -154,9 +154,6 @@ export default function ShippingAddress({
                     </Label>
                     <p className="text-sm text-gray-600">{addr.contactPhone}</p>
                     <p className="text-sm text-gray-600 mt-1">{addr.detailAddress}</p>
-                    <p className="text-xs text-gray-500">
-                      {addr.communeName}, {addr.provinceName}
-                    </p>
                   </div>
                 </div>
               ))}
