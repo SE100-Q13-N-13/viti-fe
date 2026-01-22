@@ -70,6 +70,7 @@ import {
   PageHeader,
   EmptyState,
 } from "@/components/layout/PageLayout";
+import { exportService, type ExportColumn } from "@/services/export.service";
 
 export default function UserAccountsPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -96,6 +97,17 @@ export default function UserAccountsPage() {
   // User details dialog
   const [isUserDetailsOpen, setIsUserDetailsOpen] = useState(false);
   const [userDetails, setUserDetails] = useState<UserAccount | null>(null);
+
+  // Create employee dialog
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [newEmployee, setNewEmployee] = useState({
+    username: "",
+    email: "",
+    password: "",
+    fullName: "",
+    phone: "",
+    roleName: "",
+  });
 
   useEffect(() => {
     fetchUsers();
@@ -310,6 +322,96 @@ export default function UserAccountsPage() {
     }
   };
 
+  // Create employee handler
+  const handleCreateEmployee = async () => {
+    // Validate form
+    if (
+      !newEmployee.username.trim() ||
+      !newEmployee.email.trim() ||
+      !newEmployee.password.trim() ||
+      !newEmployee.fullName.trim() ||
+      !newEmployee.roleName
+    ) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(newEmployee.email)) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
+
+    // Password validation (minimum 6 characters)
+    if (newEmployee.password.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      await adminService.createEmployee({
+        username: newEmployee.username.trim(),
+        email: newEmployee.email.trim(),
+        password: newEmployee.password,
+        fullName: newEmployee.fullName.trim(),
+        phone: newEmployee.phone.trim() || undefined,
+        roleName: newEmployee.roleName,
+      });
+      toast.success("Employee created successfully");
+      setIsCreateDialogOpen(false);
+      // Reset form
+      setNewEmployee({
+        username: "",
+        email: "",
+        password: "",
+        fullName: "",
+        phone: "",
+        roleName: "",
+      });
+      await fetchUsers();
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Failed to create employee");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Export users to Excel
+  const handleExportExcel = () => {
+    if (filteredUsers.length === 0) {
+      toast.warning("No users to export");
+      return;
+    }
+
+    const columns: ExportColumn<UserAccount>[] = [
+      { key: "username", header: "Username" },
+      { key: "fullName", header: "Full Name" },
+      { key: "email", header: "Email" },
+      { key: "phone", header: "Phone" },
+      {
+        key: "roles",
+        header: "Roles",
+        formatter: (roles: any[]) => roles?.map((r) => r.name).join(", ") || "",
+      },
+      {
+        key: "isActive",
+        header: "Status",
+        formatter: (v) => (v ? "Active" : "Inactive"),
+      },
+      { key: "createdAt", header: "Created Date" },
+    ];
+
+    try {
+      exportService.exportToExcel(filteredUsers, columns, "users_export");
+      toast.success("Users exported successfully!");
+    } catch (error) {
+      console.error("Export error:", error);
+      toast.error("Failed to export users");
+    }
+  };
+
   return (
     <PageContainer>
       <PageHeader
@@ -320,7 +422,17 @@ export default function UserAccountsPage() {
 
       {/* Action Buttons */}
       <div className="flex flex-wrap justify-end gap-3 mb-6">
-        <Button className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-md">
+        <Button
+          onClick={handleExportExcel}
+          className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-md"
+        >
+          <Download className="mr-2 w-4 h-4" />
+          Export Excel
+        </Button>
+        <Button
+          onClick={() => setIsCreateDialogOpen(true)}
+          className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-md"
+        >
           <Plus className="mr-2 w-4 h-4" />
           New User
         </Button>
@@ -573,7 +685,7 @@ export default function UserAccountsPage() {
                         <PaginationLink
                           onClick={() => setCurrentPage(page)}
                           isActive={currentPage === page}
-                          className={`cursor-pointer ${currentPage === page ? "bg-primary text-white hover:bg-primary/90" : ""}`}
+                          className={`cursor-pointer ${currentPage === page ? "bg-primary text-white hover:bg-primary/90" : "text-black"}`}
                         >
                           {page}
                         </PaginationLink>
@@ -606,6 +718,130 @@ export default function UserAccountsPage() {
         onConfirm={handleDeleteConfirm}
         contextMessage="from the user accounts"
       />
+
+      {/* Create Employee Dialog */}
+      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Create New Employee</DialogTitle>
+            <DialogDescription>
+              Add a new employee account to the system
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="username">
+                Username <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="username"
+                placeholder="Enter username"
+                value={newEmployee.username}
+                onChange={(e) =>
+                  setNewEmployee({ ...newEmployee, username: e.target.value })
+                }
+                className="h-11"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="fullName">
+                Full Name <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="fullName"
+                placeholder="Enter full name"
+                value={newEmployee.fullName}
+                onChange={(e) =>
+                  setNewEmployee({ ...newEmployee, fullName: e.target.value })
+                }
+                className="h-11"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">
+                Email <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="Enter email address"
+                value={newEmployee.email}
+                onChange={(e) =>
+                  setNewEmployee({ ...newEmployee, email: e.target.value })
+                }
+                className="h-11"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Phone</Label>
+              <Input
+                id="phone"
+                type="tel"
+                placeholder="Enter phone number"
+                value={newEmployee.phone}
+                onChange={(e) =>
+                  setNewEmployee({ ...newEmployee, phone: e.target.value })
+                }
+                className="h-11"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="role">
+                Role <span className="text-red-500">*</span>
+              </Label>
+              <Select
+                value={newEmployee.roleName}
+                onValueChange={(value) =>
+                  setNewEmployee({ ...newEmployee, roleName: value })
+                }
+              >
+                <SelectTrigger className="h-11">
+                  <SelectValue placeholder="Select a role" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableRoles.map((role) => (
+                    <SelectItem key={role.id} value={role.name}>
+                      {role.name.replace("ROLE_", "")}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">
+                Password <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="Enter password (min 6 characters)"
+                value={newEmployee.password}
+                onChange={(e) =>
+                  setNewEmployee({ ...newEmployee, password: e.target.value })
+                }
+                className="h-11"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setIsCreateDialogOpen(false)}
+              disabled={submitting}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleCreateEmployee}
+              disabled={submitting}
+              className="bg-indigo-600 hover:bg-indigo-700"
+            >
+              {submitting && <Loader2 className="mr-2 w-4 h-4 animate-spin" />}
+              Create Employee
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Manage Roles Dialog */}
       <Dialog open={isRolesDialogOpen} onOpenChange={setIsRolesDialogOpen}>

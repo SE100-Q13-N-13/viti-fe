@@ -24,12 +24,21 @@ export interface PurchaseOrderResponse {
 
 export interface PurchaseOrderItemResponse {
   id: string;
+  itemType: "PRODUCT" | "PART_COMPONENT";
   productVariant: {
     id: string;
     sku: string;
     variantName: string;
     productName: string;
     purchasePriceAvg: number;
+    sellingPrice: number;
+  } | null;
+  partComponent: {
+    id: string;
+    partNumber: string;
+    partName: string;
+    partType: string;
+    purchasePrice: number;
     sellingPrice: number;
   } | null;
   quantityOrdered: number;
@@ -42,7 +51,8 @@ export interface PurchaseOrderItemResponse {
 
 // Request interfaces for creating/updating
 export interface PurchaseOrderItemRequest {
-  productVariantId: string;
+  productVariantId?: string;
+  partComponentId?: string;
   quantityOrdered: number;
   unitPrice: number;
   warrantyPeriod?: number;
@@ -56,8 +66,10 @@ export interface PurchaseOrderRequest {
 }
 
 export interface ReceiveGoodsItemRequest {
-  productVariantId: string;
+  productVariantId?: string;
+  partComponentId?: string;
   quantityReceived: number;
+  serialNumbers?: string[]; // Required for PRODUCT, not needed for PART_COMPONENT
 }
 
 export interface ReceiveGoodsRequest {

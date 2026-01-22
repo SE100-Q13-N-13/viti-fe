@@ -26,25 +26,35 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import {
   Search,
-  Filter,
   Trash2,
   Eye,
-  RefreshCw,
   CheckCircle,
   XCircle,
   ShoppingCart,
   Loader2,
+  CalendarIcon,
+  Download,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { orderService, type OrderResponse } from "@/services/order.service";
+import { toast } from "sonner";
 import {
   PageContainer,
   PageHeader,
   PageError,
   EmptyState,
 } from "@/components/layout/PageLayout";
+import { exportService, type ExportColumn } from "@/services/export.service";
+import type { DateRange } from "react-day-picker";
 
 interface Order {
   id: string;
@@ -53,67 +63,71 @@ interface Order {
   phone: string;
   orderType: string;
   date: string;
+  rawDate: Date;
   totalAmount: string;
   status: "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
 }
 
 export default function OrdersPage() {
-  // const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [orderToDelete, setOrderToDelete] = useState<{
     id: string;
     orderNumber: string;
   } | null>(null);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState("all-status");
   const [typeFilter, setTypeFilter] = useState("all-type");
-  const [paymentFilter, setPaymentFilter] = useState("all-payment");
-  
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [totalElements, setTotalElements] = useState(0);
-  const PAGE_SIZE = 20;
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   // Transform backend response to frontend format
-  const transformOrder = (o: OrderResponse): Order => ({
-    id: o.id,
-    orderNumber: o.orderNumber,
-    customer: o.customer?.fullName || o.guestName || "Guest",
-    phone: o.customer?.phone || o.guestPhone || "N/A",
-    orderType: o.orderType,
-    date: o.createdAt ? new Date(o.createdAt).toLocaleDateString("en-GB") : "",
-    totalAmount: `$${o.finalAmount?.toLocaleString() || 0}`,
-    status: o.status as "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED",
-  });
+  const transformOrder = (o: OrderResponse): Order => {
+    const createdDate = o.createdAt ? new Date(o.createdAt) : new Date();
+    return {
+      id: o.id,
+      orderNumber: o.orderNumber,
+      customer: o.customer?.fullName || o.guestName || "Guest",
+      phone: o.customer?.phone || o.guestPhone || "N/A",
+      orderType: o.orderType,
+      date: createdDate.toLocaleDateString("en-GB"),
+      rawDate: createdDate,
+      totalAmount: `$${o.finalAmount?.toLocaleString() || 0}`,
+      status: o.status as "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED",
+    };
+  };
 
-  // Fetch orders from API with filters
-  const fetchOrders = async (page: number = 0) => {
+  // Fetch ALL orders from API (backend doesn't support filtering)
+  const fetchOrders = async () => {
     setLoading(true);
     setError(null);
     try {
       const response = await orderService.getAllOrders({
-        page: page,
-        size: PAGE_SIZE,
-        sort: 'createdAt,desc', // Sort by newest first
+        page: 0,
+        size: 1000, // Fetch all orders
       });
       const transformedData = (response.data.content || []).map(transformOrder);
-      setOrders(transformedData);
-      setCurrentPage(response.data.number);
-      setTotalPages(response.data.totalPages);
-      setTotalElements(response.data.totalElements);
+      // Sort by date descending (latest first)
+      transformedData.sort((a, b) => b.rawDate.getTime() - a.rawDate.getTime());
+      setAllOrders(transformedData);
     } catch (err: any) {
       console.error("Error fetching orders:", err);
       if (err.response?.status === 401) {
         setError("Authentication required. Please sign in.");
       } else if (err.response?.status === 403) {
         setError("You don't have permission to view orders.");
+      } else if (err.response?.status === 404) {
+        setError("Orders endpoint not found. Please contact support.");
       } else {
-        setError(err.response?.data?.message || "Failed to fetch orders");
+        setError(
+          err.response?.data?.message ||
+            "Failed to fetch orders. The API endpoint may not be available.",
+        );
       }
+      toast.error(err.response?.data?.message || "Failed to fetch orders");
     } finally {
       setLoading(false);
     }
@@ -124,24 +138,54 @@ export default function OrdersPage() {
     fetchOrders(0);
   }, []);
 
-  // Filter orders by search term, status, and type (client-side for now)
-  const filteredOrders = orders.filter((order) => {
-    const matchesSearch =
-      order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.phone.includes(searchTerm);
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, typeFilter, dateRange, searchTerm]);
 
-    const matchesStatus =
-      statusFilter === "all-status" ||
-      order.status.toLowerCase() === statusFilter.toLowerCase();
+  // Filter orders client-side
+  const filteredOrders = useMemo(() => {
+    return allOrders.filter((order) => {
+      // Search filter
+      const matchesSearch =
+        searchTerm === "" ||
+        order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        order.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        order.phone.includes(searchTerm);
 
-    const matchesType =
-      typeFilter === "all-type" ||
-      order.orderType.toLowerCase() ===
-        typeFilter.toLowerCase().replace("-", "_");
+      // Status filter
+      const matchesStatus =
+        statusFilter === "all-status" || order.status === statusFilter;
 
-    return matchesSearch && matchesStatus && matchesType;
-  });
+      // Type filter
+      const matchesType =
+        typeFilter === "all-type" || order.orderType === typeFilter;
+
+      // Date range filter
+      let matchesDate = true;
+      if (dateRange?.from) {
+        const orderDate = order.rawDate;
+        const startOfDay = new Date(dateRange.from);
+        startOfDay.setHours(0, 0, 0, 0);
+        matchesDate = orderDate >= startOfDay;
+
+        if (dateRange?.to) {
+          const endOfDay = new Date(dateRange.to);
+          endOfDay.setHours(23, 59, 59, 999);
+          matchesDate = matchesDate && orderDate <= endOfDay;
+        }
+      }
+
+      return matchesSearch && matchesStatus && matchesType && matchesDate;
+    });
+  }, [allOrders, searchTerm, statusFilter, typeFilter, dateRange]);
+
+  // Pagination
+  const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
+  const paginatedOrders = filteredOrders.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
+  );
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 0 && newPage < totalPages) {
@@ -193,6 +237,32 @@ export default function OrdersPage() {
     }
   };
 
+  // Export orders to Excel
+  const handleExportExcel = () => {
+    if (filteredOrders.length === 0) {
+      toast.warning("No orders to export");
+      return;
+    }
+
+    const columns: ExportColumn<Order>[] = [
+      { key: "orderNumber", header: "Order #" },
+      { key: "date", header: "Date" },
+      { key: "customer", header: "Customer" },
+      { key: "phone", header: "Phone" },
+      { key: "orderType", header: "Order Type" },
+      { key: "totalAmount", header: "Total Amount" },
+      { key: "status", header: "Status" },
+    ];
+
+    try {
+      exportService.exportToExcel(filteredOrders, columns, "orders_export");
+      toast.success("Orders exported successfully!");
+    } catch (error) {
+      console.error("Export error:", error);
+      toast.error("Failed to export orders");
+    }
+  };
+
   return (
     <PageContainer>
       <PageHeader
@@ -201,6 +271,17 @@ export default function OrdersPage() {
         onRefresh={fetchOrders}
         isLoading={loading}
       />
+
+      {/* Export Button */}
+      <div className="flex justify-end mb-4">
+        <Button
+          onClick={handleExportExcel}
+          className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-md"
+        >
+          <Download className="w-4 h-4 mr-2" />
+          Export Excel
+        </Button>
+      </div>
 
       {/* Error Display */}
       {error && <PageError message={error} onRetry={fetchOrders} />}
@@ -220,33 +301,58 @@ export default function OrdersPage() {
               />
             </div>
 
-            <Button
-              variant="outline"
-              size="icon"
-              className="shrink-0 border-slate-200 hover:bg-slate-50"
-            >
-              <Filter className="w-4 h-4 text-slate-600" />
-            </Button>
-
-            <Select defaultValue="all-days">
-              <SelectTrigger className="w-[130px] border-slate-200">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all-days">All days</SelectItem>
-                <SelectItem value="today">Today</SelectItem>
-                <SelectItem value="week">This Week</SelectItem>
-              </SelectContent>
-            </Select>
+            {/* Date Range Picker */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-[240px] justify-start text-left font-normal border-slate-200"
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {dateRange?.from ? (
+                    dateRange.to ? (
+                      <>
+                        {format(dateRange.from, "dd/MM/yyyy")} -{" "}
+                        {format(dateRange.to, "dd/MM/yyyy")}
+                      </>
+                    ) : (
+                      format(dateRange.from, "dd/MM/yyyy")
+                    )
+                  ) : (
+                    <span>Pick date range</span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  initialFocus
+                  mode="range"
+                  defaultMonth={dateRange?.from}
+                  selected={dateRange}
+                  onSelect={setDateRange}
+                  numberOfMonths={2}
+                />
+                <div className="p-2 border-t flex justify-end">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setDateRange(undefined)}
+                  >
+                    Clear
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
 
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-[130px] border-slate-200">
+              <SelectTrigger className="w-[150px] border-slate-200">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all-type">All type</SelectItem>
-                <SelectItem value="online">Online</SelectItem>
-                <SelectItem value="offline">Offline</SelectItem>
+                <SelectItem value="OFFLINE">Offline</SelectItem>
+                <SelectItem value="ONLINE_COD">Online COD</SelectItem>
+                <SelectItem value="ONLINE_TRANSFER">Online Transfer</SelectItem>
               </SelectContent>
             </Select>
 
@@ -256,10 +362,10 @@ export default function OrdersPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all-status">All status</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="confirmed">Confirmed</SelectItem>
-                <SelectItem value="completed">Completed</SelectItem>
-                <SelectItem value="cancelled">Cancelled</SelectItem>
+                <SelectItem value="PENDING">Pending</SelectItem>
+                <SelectItem value="CONFIRMED">Confirmed</SelectItem>
+                <SelectItem value="COMPLETED">Completed</SelectItem>
+                <SelectItem value="CANCELLED">Cancelled</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -272,7 +378,7 @@ export default function OrdersPage() {
                 Loading orders...
               </span>
             </div>
-          ) : filteredOrders.length === 0 ? (
+          ) : paginatedOrders.length === 0 ? (
             <EmptyState
               icon={<ShoppingCart className="w-8 h-8 text-slate-400" />}
               title="No orders found"
@@ -307,7 +413,7 @@ export default function OrdersPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredOrders.map((order) => (
+                  {paginatedOrders.map((order) => (
                     <TableRow
                       key={order.id}
                       className="border-slate-50 hover:bg-slate-50/50 transition-colors"
@@ -416,110 +522,76 @@ export default function OrdersPage() {
           )}
 
           {/* Pagination */}
-          <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-            <p className="text-sm text-slate-500">
-              Showing{" "}
-              <span className="font-medium">
-                {currentPage * PAGE_SIZE + 1} - {Math.min((currentPage + 1) * PAGE_SIZE, totalElements)}
-              </span>{" "}
-              of <span className="font-medium">{totalElements}</span> orders
-            </p>
-            {totalPages > 1 && (
+          {filteredOrders.length > 0 && (
+            <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+              <p className="text-sm text-slate-500">
+                Showing{" "}
+                <span className="font-medium">
+                  {(currentPage - 1) * itemsPerPage + 1}-
+                  {Math.min(currentPage * itemsPerPage, filteredOrders.length)}
+                </span>{" "}
+                of <span className="font-medium">{filteredOrders.length}</span>{" "}
+                orders
+              </p>
               <Pagination>
                 <PaginationContent>
                   <PaginationItem>
-                    <PaginationPrevious 
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      className={`hover:bg-slate-100 cursor-pointer ${
-                        currentPage === 0 ? "pointer-events-none opacity-50" : ""
+                    <PaginationPrevious
+                      onClick={() => {
+                        if (currentPage > 1) setCurrentPage(currentPage - 1);
+                      }}
+                      className={`cursor-pointer hover:bg-slate-100 ${
+                        currentPage === 1
+                          ? "pointer-events-none opacity-50"
+                          : ""
                       }`}
                     />
                   </PaginationItem>
-                  
-                  {/* Show first page */}
-                  {currentPage > 1 && (
-                    <PaginationItem>
-                      <PaginationLink
-                        onClick={() => handlePageChange(0)}
-                        className="hover:bg-slate-100 cursor-pointer"
-                      >
-                        1
-                      </PaginationLink>
-                    </PaginationItem>
-                  )}
-                  
-                  {/* Show dots if needed */}
-                  {currentPage > 2 && (
-                    <PaginationItem>
-                      <span className="px-2">...</span>
-                    </PaginationItem>
-                  )}
-                  
-                  {/* Show previous page */}
-                  {currentPage > 0 && (
-                    <PaginationItem>
-                      <PaginationLink
-                        onClick={() => handlePageChange(currentPage - 1)}
-                        className="hover:bg-slate-100 cursor-pointer"
-                      >
-                        {currentPage}
-                      </PaginationLink>
-                    </PaginationItem>
-                  )}
-                  
-                  {/* Current page */}
+                  {Array.from({ length: Math.min(totalPages, 10) }, (_, i) => {
+                    // Show first 5, last 5, or range around current page
+                    let pageNum: number;
+                    if (totalPages <= 10) {
+                      pageNum = i + 1;
+                    } else if (currentPage <= 5) {
+                      pageNum = i + 1;
+                    } else if (currentPage >= totalPages - 4) {
+                      pageNum = totalPages - 9 + i;
+                    } else {
+                      pageNum = currentPage - 4 + i;
+                    }
+                    return (
+                      <PaginationItem key={pageNum}>
+                        <PaginationLink
+                          onClick={() => setCurrentPage(pageNum)}
+                          isActive={currentPage === pageNum}
+                          className={`cursor-pointer text-black ${
+                            currentPage === pageNum
+                              ? "bg-primary hover:bg-primary/90"
+                              : "hover:bg-slate-100"
+                          }`}
+                        >
+                          {pageNum}
+                        </PaginationLink>
+                      </PaginationItem>
+                    );
+                  })}
                   <PaginationItem>
-                    <PaginationLink
-                      isActive
-                      className="bg-primary text-white hover:bg-primary/90"
-                    >
-                      {currentPage + 1}
-                    </PaginationLink>
-                  </PaginationItem>
-                  
-                  {/* Show next page */}
-                  {currentPage < totalPages - 1 && (
-                    <PaginationItem>
-                      <PaginationLink
-                        onClick={() => handlePageChange(currentPage + 1)}
-                        className="hover:bg-slate-100 cursor-pointer"
-                      >
-                        {currentPage + 2}
-                      </PaginationLink>
-                    </PaginationItem>
-                  )}
-                  
-                  {/* Show dots if needed */}
-                  {currentPage < totalPages - 3 && (
-                    <PaginationItem>
-                      <span className="px-2">...</span>
-                    </PaginationItem>
-                  )}
-                  
-                  {/* Show last page */}
-                  {currentPage < totalPages - 2 && (
-                    <PaginationItem>
-                      <PaginationLink
-                        onClick={() => handlePageChange(totalPages - 1)}
-                        className="hover:bg-slate-100 cursor-pointer"
-                      >
-                        {totalPages}
-                      </PaginationLink>
-                    </PaginationItem>
-                  )}
-                  
-                  <PaginationItem>
-                    <PaginationNext 
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      className={`hover:bg-slate-100 cursor-pointer ${
-                        currentPage === totalPages - 1 ? "pointer-events-none opacity-50" : ""
+                    <PaginationNext
+                      onClick={() => {
+                        if (currentPage < totalPages)
+                          setCurrentPage(currentPage + 1);
+                      }}
+                      className={`cursor-pointer hover:bg-slate-100 ${
+                        currentPage === totalPages
+                          ? "pointer-events-none opacity-50"
+                          : ""
                       }`}
                     />
                   </PaginationItem>
                 </PaginationContent>
               </Pagination>
-            )}
-          </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
