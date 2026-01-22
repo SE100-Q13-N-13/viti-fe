@@ -74,7 +74,11 @@ export default function NewProductDialog({
     try {
       const response = await categoryService.getAllCategories();
       if (response.data) {
-        setCategories(response.data);
+        // Handle both direct array and paginated response
+        const categoriesData = Array.isArray(response.data)
+          ? response.data
+          : (response.data as any)?.content || [];
+        setCategories(categoriesData);
       }
     } catch (error: unknown) {
       console.error("Failed to load categories:", error);
@@ -103,7 +107,7 @@ export default function NewProductDialog({
             : undefined,
           commonSpecs: formData.commonSpecs || undefined,
         },
-        imageFile || undefined
+        imageFile || undefined,
       );
 
       if (response.data) {
